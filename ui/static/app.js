@@ -35,7 +35,19 @@
   async function loadPresets() {
     const res = await fetch("/api/presets");
     const data = await res.json();
-    state.presets = data.presets || [];
+    state.presets = [{id:"common", title:"Demo · Four-pass loop", source:`# Sum four groups of six
+.text
+    ADDI x1, x0, 4
+
+loop:
+    ADDI x5, x5, 6
+    ADDI x1, x1, -1
+    BNE  x1, x0, loop
+
+# Store and read back
+    SW   x5, 20(x0)
+    LW   x2, 20(x0)
+    HALT`}, ...data.presets];
     const sel = el("presetSelect");
     sel.innerHTML = "";
     state.presets.forEach((p, idx) => {
@@ -51,11 +63,17 @@
     }
     if (state.presets.length > 0) {
       el("asmEditor").value = state.presets[0].source;
-      await runSimulation();
+      await runSimulation("preview");
     }
   }
 
-  async function runSimulation() {
+  async function runSimulation(mode = "reset") {
+    const id = ++requestId;
+    el("btnExportHex").disabled=true;
+    el("hwVerifyBanner").className="hw-banner";
+    el("hwVerifyBanner").textContent="Verify in Logisim compares the assembled program with the hardware circuits.";
+    paintCode();
+    el("sourceState").textContent = "Building…";
     pause();
     el("asmError").textContent = "";
     const cfg = getConfig();
@@ -66,13 +84,26 @@
         body: JSON.stringify(cfg),
       });
       const data = await res.json();
+      if (id !== requestId) return;
       if (!res.ok) {
         el("asmError").textContent = data.detail || "Assembly error";
+        el("sourceState").textContent = "Check code";
         return;
       }
       state.simData = data;
+      state.config = cfg;
+      el("btnExportHex").disabled=false;
+      el("sourceState").textContent = "Assembled";
+      const longest = Math.max(data.baseline.cycles,data.pipeline.cycles,1);
+      for (const [key,core] of [["ref",data.baseline],["fast",data.pipeline]]) {
+        el(key+"Cycles").textContent = core.cycles+" cycles";
+        el(key+"Bar").style.width = core.cycles/longest*100+"%";
+      }
+      el("refName").textContent=cfg.baseline_mode==="multicycle"?"Multi-cycle":"Single-cycle";
+      const saving=Math.round((1-data.pipeline.cycles/data.baseline.cycles)*100);
+      el("ratio").textContent = saving ? Math.abs(saving)+"% "+(saving>0?"fewer":"more")+" pipeline cycles" : "Equal cycle counts";
       const maxIdx = Math.max(data.baseline.trace.length, data.pipeline.trace.length) - 1;
-      state.cursor = 0;
+      state.cursor = mode === "preview" ? Math.min(5,data.pipeline.trace.length-1) : 0;
       el("cycleScrubber").max = Math.max(0, maxIdx);
       el("cycleScrubber").value = 0;
 
@@ -80,7 +111,13 @@
       renderGantt();
       renderBenchmarks();
       renderFrame();
+      if (mode === "play") {
+        if(document.body.classList.contains("editing")) el("editToggle").click();
+        play();
+      }
     } catch (err) {
+      if(id!==requestId)return;
+      el("sourceState").textContent="Failed";
       el("asmError").textContent = String(err);
     }
   }
@@ -101,9 +138,11 @@
 
   function renderFrame() {
     if (!state.simData) return;
-    const cfg = getConfig();
+    const cfg = state.config;
     const { base, pipe, prevPipe } = currentFrames();
-    const maxLen = Math.max(state.simData.baseline.trace.length, state.simData.pipeline.trace.length);
+    const maxLen = duration();
+    drawFlow(pipe);
+    el("cycleScrubber").max=maxLen-1;
 
     el("cycleScrubber").value = state.cursor;
     el("cycleLabel").textContent = `Cycle ${state.cursor + 1} / ${maxLen}`;
@@ -111,8 +150,8 @@
     // 1. Baseline Panel
     el("baseTitle").textContent =
       cfg.baseline_mode === "singlecycle"
-        ? "Baseline: Single-Cycle Core (1.0 CPI)"
-        : "Baseline: Multi-Cycle Reference (CPU Sim)";
+        ? "Single-cycle reference"
+        : "Multi-cycle reference";
     if (base) {
       const bInst = base.instructions || 0;
       el("baseCyclePill").textContent = `Cycle: ${base.cycle}`;
@@ -173,7 +212,7 @@
       JSON.stringify(state.simData.baseline.regs) === JSON.stringify(state.simData.pipeline.regs);
     const sb = el("syncBadge");
     if (finalMatch) {
-      sb.textContent = "Final State Synced";
+      sb.textContent = "Final registers match";
       sb.className = "sync-badge sync-ok";
     } else {
       sb.textContent = "State Differs";
@@ -324,13 +363,15 @@
 
   function renderGantt() {
     const trace = state.simData?.pipeline?.trace || [];
-    const maxCols = Math.min(trace.length, 160);
+    const first = Math.floor(Math.min(state.cursor,trace.length-1)/160)*160;
+    state.timelineStart=first;
+    const maxCols = Math.min(trace.length, first+160);
     const noteEl = el("ganttRangeNote");
     if (noteEl) {
       noteEl.textContent =
         trace.length > 160
           ? `Showing C1–C160 of ${trace.length} cycles · Scrub timeline above to inspect later cycles`
-          : "Click any cycle column to synchronize and inspect both cores";
+          : "Select a cycle heading to inspect that step";
     }
 
     const stageNames = ["IF", "ID", "EX", "MEM", "WB"];
@@ -341,13 +382,13 @@
     };
 
     let html = `<table class="gantt-table"><thead><tr><th class="row-label">Pipeline Stage</th>`;
-    for (let c = 0; c < maxCols; c++) {
+    for (let c = first; c < maxCols; c++) {
       html += `<th data-cycle="${c}" title="Jump to Cycle ${c + 1}">C${c + 1}</th>`;
     }
     html += `</tr></thead><tbody>`;
     for (const st of stageNames) {
       html += `<tr><td class="row-label"><strong>${st}</strong></td>`;
-      for (let c = 0; c < maxCols; c++) {
+      for (let c = first; c < maxCols; c++) {
         const slot = trace[c].stages[st];
         const cls = cellClass(slot, st);
         const label = slot.valid && slot.asm !== "NOP"
@@ -370,12 +411,17 @@
   }
 
   function highlightGanttColumn() {
-    const c = state.cursor;
+    const c = Math.min(state.cursor,state.simData.pipeline.trace.length-1);
+    if(Math.floor(c/160)*160!==state.timelineStart) renderGantt();
     el("ganttContainer").querySelectorAll("th[data-cycle]").forEach((th) => {
       th.classList.toggle("active-col", Number(th.dataset.cycle) === c);
     });
     const activeTh = el("ganttContainer").querySelector(`th[data-cycle="${c}"]`);
-    if (activeTh) activeTh.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (activeTh) {
+      const area=el("ganttContainer");
+      if(activeTh.offsetLeft<area.scrollLeft+100 || activeTh.offsetLeft>area.scrollLeft+area.clientWidth-55)
+        area.scrollLeft=activeTh.offsetLeft-area.clientWidth/2;
+    }
   }
 
   function renderBenchmarks() {
@@ -465,9 +511,10 @@
 
   function play() {
     if (state.playing || !state.simData) return;
-    const maxIdx = Math.max(state.simData.baseline.trace.length, state.simData.pipeline.trace.length) - 1;
+    const maxIdx = duration() - 1;
     if (state.cursor >= maxIdx) state.cursor = 0;
     state.playing = true;
+    renderFrame();
     el("btnPlay").innerHTML = PAUSE_SVG;
     state.timer = setInterval(() => {
       if (state.cursor >= maxIdx) {
@@ -481,6 +528,7 @@
 
   function pause() {
     state.playing = false;
+    if(state.simData) drawFlow(currentFrames().pipe);
     el("btnPlay").innerHTML = PLAY_SVG;
     if (state.timer) {
       clearInterval(state.timer);
@@ -493,10 +541,11 @@
     const chosen = state.presets.find((p) => p.id === el("presetSelect").value);
     if (chosen) {
       el("asmEditor").value = chosen.source;
+      el("asmEditor").scrollTop=el("asmEditor").scrollLeft=0;
       runSimulation();
     }
   });
-  el("btnAssemble").addEventListener("click", runSimulation);
+  el("btnAssemble").addEventListener("click", () => runSimulation("play"));
   ["cfgBaseline", "cfgFwd", "cfgBpMode", "cfgBtb", "cfgMul", "cfgCache"].forEach((id) =>
     el(id).addEventListener("change", runSimulation)
   );
@@ -504,13 +553,13 @@
   el("btnStepBack").addEventListener("click", () => { pause(); state.cursor = Math.max(0, state.cursor - 1); renderFrame(); });
   el("btnStepFwd").addEventListener("click", () => {
     pause();
-    const maxIdx = Math.max(state.simData?.baseline?.trace?.length || 1, state.simData?.pipeline?.trace?.length || 1) - 1;
+    const maxIdx = duration() - 1;
     state.cursor = Math.min(maxIdx, state.cursor + 1);
     renderFrame();
   });
   el("btnRunEnd").addEventListener("click", () => {
     pause();
-    const maxIdx = Math.max(state.simData?.baseline?.trace?.length || 1, state.simData?.pipeline?.trace?.length || 1) - 1;
+    const maxIdx = duration() - 1;
     state.cursor = maxIdx;
     renderFrame();
   });
@@ -535,6 +584,7 @@
       document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
       btn.classList.add("active");
       el(`tab-${btn.dataset.tab}`).classList.add("active");
+      if(btn.dataset.tab==="gantt" && state.simData) highlightGanttColumn();
     });
   });
   document.querySelectorAll(".subtab").forEach((btn) => {
@@ -546,5 +596,77 @@
     });
   });
 
-  loadPresets();
+  let requestId=0;
+  const duration=()=>!state.simData?1:Math.max(state.simData.pipeline.trace.length,el("both").hidden?1:state.simData.baseline.trace.length);
+  const escapeHtml=v=>String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+  const editor=el("asmEditor");
+  function paintCode(){
+    el("syntax").innerHTML=editor.value.split("\n").map(line=>escapeHtml(line).replace(/#.*|\.[a-z]+|\b[A-Z]{2,}\b|\bx[0-7]\b|-?\b(?:0x[0-9a-f]+|\d+)\b|\w+:/gi,v=>{
+      const type=v.startsWith("#")?"comment":v.startsWith(".")||v.endsWith(":")?"directive":/^x\d$/i.test(v)?"register":/^-?\d/.test(v)?"number":"op";
+      return `<span class="${type}">${v}</span>`;
+    })).map(l=>`<div>${l||" "}</div>`).join("");
+    syncScroll();
+  }
+  function syncScroll(){
+    el("syntax").scrollTop=editor.scrollTop;
+    el("syntax").scrollLeft=editor.scrollLeft;
+  }
+  editor.addEventListener("scroll",syncScroll);
+  editor.addEventListener("input",()=>{++requestId;pause();paintCode();el("btnExportHex").disabled=true;el("hwVerifyBanner").textContent="Program edited. Verify again after assembly.";el("sourceState").textContent="Edited";el("asmError").textContent=""});
+  const stages=[
+    ["IF","Fetch","#59d6ff","M4 4h22v20H4z M9 10h12M9 15h12M9 20h6"],
+    ["ID","Decode","#ad9cff","M3 6h24v7H3z M3 17h24v7H3z M8 9v1M8 20v1"],
+    ["EX","Execute","#55e4b0","M4 3l8 4v4h6V7l8-4v14l-11 10L4 17Z"],
+    ["MEM","Memory","#ffc577","M4 6h22v18H4z M4 12h22M4 18h22M11 6v18M19 6v18"],
+    ["WB","Writeback","#ff92be","M5 4v21h21M11 19 25 5M14 5h11v11"]
+  ];
+  function drawFlow(pipe){
+    if(!pipe)return;
+    const cnt=pipe.counters||{},atEnd=state.cursor>=state.simData.pipeline.trace.length-1;
+    el("runStatus").textContent=atEnd?(pipe.halted?"Halted":"Trace end"):state.playing?"Playing":"Paused";
+    const sources=[pipe.fwd_a,pipe.fwd_b];
+    const fwd=sources.includes("EX_MEM")||sources.includes("MEM_WB");
+    const short=fwd&&!sources.includes("MEM_WB");
+    const cards=stages.map(([key,name,color,icon],i)=>{
+      const slot=pipe.stages[key],valid=slot.valid&&slot.asm!=="NOP";
+      const [instruction,...args]=valid?slot.asm.split(/\s+/):["—"];
+      return `<div class="unit ${valid?"occupied":""}" style="--tone:${color}">
+      <div class="unitHead"><svg width="24" height="24" viewBox="0 0 30 30" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="${icon}"/></svg>${key}</div>
+      <strong>${name}</strong><div class="opcode">${escapeHtml(instruction)}</div>
+      <div class="args">${valid?escapeHtml(args.join(" ")):"Idle"}</div>
+      <small>${valid?"PC  0x"+slot.pc.toString(16).padStart(3,"0").toUpperCase():""}</small></div>`;
+    }).join("");
+    el("flow").innerHTML=`<div class="path topPath"><span>Branch redirect</span></div>
+      <div class="units">${cards}</div>
+      <div class="path feedback ${short?"short":""} ${fwd?"lit":""}"><span>${state.config.forwarding?(fwd?(short?"Bypass":"Forwarding active"):"Forwarding enabled"):"Forwarding off"}</span></div>`;
+    el("readings").innerHTML=[["Retired",pipe.instructions||0],["CPI",pipe.instructions?(pipe.cycle/pipe.instructions).toFixed(2):"—"],["Data stalls",(cnt.raw_stalls||0)+(cnt.load_use_stalls||0)],["Mispredicts",cnt.branch_mispredicts||0],["PC","0x"+(pipe.pc||0).toString(16).padStart(3,"0").toUpperCase()]].map(([label,value])=>`<div><span>${label}</span><b>${value}</b></div>`).join("");
+    el("cycleScrubber").style.setProperty("--progress",100*state.cursor/Math.max(1,duration()-1)+"%");
+  }
+  function switchView(compare){
+    pause();
+    el("live").hidden=compare;el("both").hidden=!compare;
+    el("showBoth").setAttribute("aria-pressed",compare);
+    el("showFlow").setAttribute("aria-pressed",!compare);
+    state.cursor=Math.min(state.cursor,duration()-1);
+    renderFrame();
+  }
+  el("showBoth").onclick=()=>switchView(true);
+  el("showFlow").onclick=()=>switchView(false);
+  el("settings").onclick=()=>{
+    el("configs").hidden=!el("configs").hidden;
+    el("settings").setAttribute("aria-expanded",!el("configs").hidden);
+  };
+  document.addEventListener("keydown",e=>{
+    if(e.ctrlKey&&e.key==="Enter"){e.preventDefault();el("btnAssemble").click();return}
+    if(e.target.closest("button,input,select,textarea")||e.altKey||e.ctrlKey||e.metaKey)return;
+    const control={ArrowLeft:"btnStepBack",ArrowRight:"btnStepFwd"," ":"btnPlay"}[e.key];
+    if(control){e.preventDefault();el(control).click()}
+  });
+  el("editToggle").onclick=()=>{
+    const open=document.body.classList.toggle("editing");
+    el("editToggle").setAttribute("aria-expanded",open);
+    el("editToggle").textContent=open?"Hide editor":"Program";
+  };
+  loadPresets().catch(err=>{el("asmError").textContent="Unable to load programs. "+err.message});
+
 })();
