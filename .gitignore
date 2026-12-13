@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.log
+/candidate.pptx
+/*-review.pdf
+/*.png
+/*.ps1
+/*.py

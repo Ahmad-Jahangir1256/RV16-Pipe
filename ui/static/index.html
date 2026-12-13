@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RV16-Pipe Workbench · Processor Architecture Visualizer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f172a'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='white' font-family='monospace' font-weight='700' font-size='13'%3ERV%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Row 1: Spacious Single-Line Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">RV16</div>
+        <div class="brand-copy">
+          <h1>RV16-Pipe Workbench</h1>
+          <p class="subtitle">Side-by-Side Baseline vs. 5-Stage Pipelined Processor</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="field-inline">
+          <label for="presetSelect">Benchmark</label>
+          <select id="presetSelect"></select>
+        </div>
+        <button id="btnAssemble" class="btn btn-primary" title="Assemble & Run Simulation">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3.2v9.6a.6.6 0 0 0 .92.5l7.6-4.8a.6.6 0 0 0 0-1L4.92 2.7A.6.6 0 0 0 4 3.2Z"/></svg>
+          <span>Assemble &amp; Run</span>
+        </button>
+        <div class="divider-v" aria-hidden="true"></div>
+        <button id="btnVerifyHw" class="btn btn-hw" title="Run real Logisim-evolution CLI hardware verification">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6 1.5v2.5M10 1.5v2.5M6 12v2.5M10 12v2.5M1.5 6h2.5M1.5 10h2.5M12 6h2.5M12 10h2.5"/></svg>
+          <span>Verify in Logisim</span>
+        </button>
+        <button id="btnExportHex" class="btn btn-secondary" title="Download Logisim v2.0 raw hex ROM">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M5 7.5l3 3 3-3M2.5 12.5h11"/></svg>
+          <span>Export .hex</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Row 2: Dedicated Playback & Architecture Config Bar -->
+    <section class="toolbar-deck surface-card">
+      <div class="deck-row deck-playback">
+        <div class="playback-left">
+          <div class="segmented-transport" role="group" aria-label="Cycle Transport Controls">
+            <button id="btnReset" class="seg-btn" title="Reset to Cycle 0" aria-label="Reset to Cycle 0">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3.5 3v10"/><path d="M12.5 3.5 6.5 8l6 4.5V3.5Z" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <button id="btnStepBack" class="seg-btn" title="Step Backward" aria-label="Step Backward">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M11 3.5 5 8l6 4.5V3.5Z"/></svg>
+            </button>
+            <button id="btnPlay" class="seg-btn seg-play" title="Play / Pause">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 3.2v9.6L12.2 8 4.5 3.2Z"/></svg>
+              <span>Play</span>
+            </button>
+            <button id="btnStepFwd" class="seg-btn" title="Step Forward" aria-label="Step Forward">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5 11 8l-6 4.5V3.5Z"/></svg>
+            </button>
+            <button id="btnRunEnd" class="seg-btn" title="Jump to Halted End" aria-label="Jump to Halted End">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12.5 3v10"/><path d="M3.5 3.5 9.5 8l-6 4.5V3.5Z" fill="currentColor" stroke="none"/></svg>
+            </button>
+          </div>
+
+          <div class="speed-control">
+            <label for="speedRange">Speed <span id="speedVal">6 Hz</span></label>
+            <input id="speedRange" type="range" min="1" max="30" value="6" />
+          </div>
+        </div>
+
+        <div class="scrubber-wrap">
+          <span class="cycle-readout" id="cycleLabel">Cycle 0 / 0</span>
+          <input id="cycleScrubber" type="range" min="0" max="0" value="0" aria-label="Simulation Cycle Scrubber" />
+          <span class="sync-badge sync-ok" id="syncBadge">Final State Synced</span>
+        </div>
+      </div>
+
+      <div class="deck-row deck-config">
+        <div class="field-inline">
+          <label for="cfgBaseline">Baseline</label>
+          <select id="cfgBaseline">
+            <option value="multicycle">Multi-Cycle (CPU Sim)</option>
+            <option value="singlecycle">Single-Cycle (1.0 CPI)</option>
+          </select>
+        </div>
+        <div class="field-inline">
+          <label for="cfgBpMode">Branch Predictor</label>
+          <select id="cfgBpMode">
+            <option value="two_bit" selected>2-Bit Saturating (8×2)</option>
+            <option value="one_bit">1-Bit Dynamic</option>
+            <option value="static_nt">Static Not-Taken</option>
+          </select>
+        </div>
+        <div class="divider-v" aria-hidden="true"></div>
+        <div class="toggle-group">
+          <label class="toggle-chip">
+            <input type="checkbox" id="cfgFwd" checked />
+            <span>Data Forwarding</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="cfgBtb" />
+            <span>8-Entry BTB (0-cyc)</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="cfgMul" checked />
+            <span>16-cyc HW MUL</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="cfgCache" />
+            <span>L1 D-Cache (4-cyc RAM)</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 3: Hero Side-by-Side Architecture Canvases -->
+    <main class="side-by-side">
+      <!-- Left: Baseline Core -->
+      <section class="surface-card core-panel" id="baselinePanel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="indicator indicator-base"></span>
+            <h2 id="baseTitle">Baseline: Multi-Cycle Reference (CPU Sim)</h2>
+          </div>
+          <div class="metrics-strip">
+            <span class="metric-cell" id="baseCyclePill">Cycle: 0</span>
+            <span class="metric-cell" id="baseInstPill">Retired: 0</span>
+            <span class="metric-cell metric-amber" id="baseCpiPill">CPI: —</span>
+          </div>
+        </div>
+        <div class="microstep-bar" id="baseMicroBar"></div>
+        <div class="svg-stage" id="baseSvgContainer"></div>
+        <div class="panel-footer">
+          <div class="kv"><span>Active PC</span><code id="basePcCode">0x000</code></div>
+          <div class="kv"><span>Instruction</span><code id="baseAsmCode">NOP</code></div>
+          <div class="kv"><span>Status</span><code id="baseStatusCode">RUNNING</code></div>
+        </div>
+      </section>
+
+      <!-- Right: 5-Stage Pipelined Core -->
+      <section class="surface-card core-panel" id="pipelinePanel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="indicator indicator-pipe"></span>
+            <h2>RV16-Pipe: 5-Stage Pipelined Core</h2>
+          </div>
+          <div class="metrics-strip">
+            <span class="metric-cell" id="pipeCyclePill">Cycle: 0</span>
+            <span class="metric-cell" id="pipeInstPill">Retired: 0</span>
+            <span class="metric-cell metric-green" id="pipeCpiPill">CPI: —</span>
+            <span class="metric-cell metric-blue" id="speedupPill">Speedup: —</span>
+          </div>
+        </div>
+        <div class="event-strip" id="pipeEventStrip">
+          <span class="event-tag tag-idle">STEADY_FLOW</span>
+        </div>
+        <div class="svg-stage" id="pipeSvgContainer"></div>
+        <div class="panel-footer pipe-footer-metrics">
+          <div class="kv"><span>RAW/LU Stalls</span><code id="statStalls">0</code></div>
+          <div class="kv"><span>MUL Stalls</span><code id="statMulStalls">0</code></div>
+          <div class="kv"><span>Cache Stalls</span><code id="statCacheStalls">0</code></div>
+          <div class="kv"><span>Mispredicts</span><code id="statMisp">0/0</code></div>
+          <div class="kv"><span>Cache Hits</span><code id="statHits">0/0</code></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Row 4: Spacious Bottom Workbench (Source Left · Tabbed Trace & Inspectors Right) -->
+    <section class="workspace-bottom">
+      <!-- Left: Assembly Source & Machine Listing -->
+      <div class="surface-card editor-card">
+        <div class="underline-tabs">
+          <button class="subtab active" data-edtab="code">Assembly Source</button>
+          <button class="subtab" data-edtab="decode">Machine Listing (16-bit)</button>
+          <span class="err-msg" id="asmError"></span>
+        </div>
+        <div id="edCodePane" class="ed-pane active">
+          <textarea id="asmEditor" spellcheck="false" aria-label="RV16 Assembly Editor"></textarea>
+        </div>
+        <div id="edDecodePane" class="ed-pane">
+          <div class="table-scroll">
+            <table class="data-table" id="listingTable">
+              <thead>
+                <tr><th>PC</th><th>Hex</th><th>Binary [15..0]</th><th>Fmt</th><th>Decoded Instruction</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Dedicated Spacious Tabs (Waterfall Trace + Registers/Memory + BP/BTB + Cache/MUL + Benchmarks) -->
+      <div class="surface-card inspector-card">
+        <div class="underline-tabs">
+          <button class="tab-btn active" data-tab="regs">Registers &amp; Memory</button>
+          <button class="tab-btn" data-tab="gantt">Pipeline Waterfall</button>
+          <button class="tab-btn" data-tab="bp">Branch Predictor &amp; BTB</button>
+          <button class="tab-btn" data-tab="cache">L1 Cache &amp; MUL</button>
+          <button class="tab-btn" data-tab="bench">Benchmarks &amp; Logisim HW</button>
+        </div>
+
+        <!-- Tab 1: Registers & Non-Zero Memory/OutPort -->
+        <div class="tab-pane active" id="tab-regs">
+          <div class="regs-grid" id="regsGrid"></div>
+          <div class="io-mem-split">
+            <div class="subbox">
+              <h4>Memory-Mapped OutPort (<code>0xFFF</code>)</h4>
+              <div class="outport-console" id="outPortConsole">No writes to 0xFFF yet.</div>
+            </div>
+            <div class="subbox">
+              <h4>Non-Zero Data Memory (<code>DMEM</code>)</h4>
+              <div class="dmem-grid" id="dmemGrid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Pipeline Waterfall / Gantt Trace -->
+        <div class="tab-pane" id="tab-gantt">
+          <div class="section-bar">
+            <span class="hint-text" id="ganttRangeNote">Click any cycle column header to inspect that cycle across both cores</span>
+            <div class="legend">
+              <span class="leg if">IF</span>
+              <span class="leg id">ID</span>
+              <span class="leg ex">EX</span>
+              <span class="leg mem">MEM</span>
+              <span class="leg wb">WB</span>
+              <span class="leg stall">STALL</span>
+              <span class="leg flush">FLUSH</span>
+            </div>
+          </div>
+          <div class="gantt-scroll" id="ganttContainer"></div>
+        </div>
+
+        <!-- Tab 3: Branch Predictor & BTB -->
+        <div class="tab-pane" id="tab-bp">
+          <div class="summary-banner" id="bpSummary"></div>
+          <div class="table-scroll">
+            <table class="data-table" id="bpTable">
+              <thead>
+                <tr><th>Index (PC[2:0])</th><th>Counter</th><th>State</th><th>Prediction</th><th>BTB Valid</th><th>BTB Tag</th><th>BTB Target</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 4: L1 Cache & Multi-Cycle MUL -->
+        <div class="tab-pane" id="tab-cache">
+          <div class="summary-banner" id="mulBanner"></div>
+          <div class="table-scroll">
+            <table class="data-table" id="cacheTable">
+              <thead>
+                <tr><th>Line (Addr[3:0])</th><th>Valid</th><th>Tag (Addr[11:4])</th><th>Cached Word (Hex / Dec)</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 5: Benchmarks & Real Logisim Verification -->
+        <div class="tab-pane" id="tab-bench">
+          <div id="hwVerifyBanner" class="hw-banner">
+            Use <strong>Verify in Logisim</strong> in the header to run <code>logisim-evolution.exe --tty</code> against the hardware circuits and verify cycle &amp; register parity.
+          </div>
+          <div id="benchChartArea" class="chart-wrap"></div>
+          <div class="table-scroll">
+            <table class="data-table data-table-num" id="benchTable">
+              <thead>
+                <tr><th>Configuration</th><th class="num">Cycles</th><th class="num">Retired</th><th class="num">CPI</th><th class="num">RAW/LU</th><th class="num">MUL</th><th class="num">Cache</th><th class="num">Mispred</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/static/svg_datapath.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

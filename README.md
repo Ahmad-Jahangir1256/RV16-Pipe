@@ -1,0 +1,111 @@
+# RV16-Pipe: Unified 16-Bit Pipelined Processor, Hardware Circuits & Visual Studio
+
+[Report PDF](submission/RV16-Report.pdf)  /  [PowerPoint](submission/RV16-Pipe.pptx)  /  [Shared assembly](demo/common.asm)
+
+## Live demonstration
+
+1. **CPU Sim 4.0.11**. Open [RV16.cpu](demo/RV16.cpu), open [common.a](demo/common.a), reset, assemble, load and run. The console prints 24 after loading DMEM word 20 into x2. The machine implements the operand combinations in this loop only. The older circuits/rv16_cpusim.cpu is an incomplete prototype. The Python multi-cycle model is separate.
+2. **Windows console alternative**. Set CPUSIM_JAR to the full path of the extracted CPU Sim jar and JAVA8_EXE to Java 8 with JavaFX. Run demo/CPU-Sim.cmd. On the preparation computer it also checks the local temporary runtime folder. Keep the extracted distribution together with its library jars.
+3. **Logisim-evolution 5.0.0**. Open circuits/rv16_pipelined.circ and select main. Enter the core instance, reset, then load demo/imem.hex into IMEM and demo/dmem.hex into DMEM. Enable ticks until halt. Inspect x1 = 0, x2 = x5 = 0x0018, DMEM[0x014] = 0x0018 and Cycles = 26. OutPort stays zero because the store targets RAM.
+4. **Change the loop**. From reset, change the first CPU Sim operand from 516 to 517 and the first ROM word from 2204 to 2205. The extra pass raises the result to 30. Restore the original images afterwards.
+5. **Full RV16 tests in Logisim**. Reset and load each matching pair from circuits/build. T1 produces 33 in 17 cycles, T3 produces 138 in 61 cycles and T6 produces 24 in 127 cycles on main. Raw demo/*.txt traces list PC, cycles, stalls, mispredictions, hits, misses, port and x1 through x7 in binary.
+
+For software-only testing set RV16_SKIP_LOGISIM=1 before starting the tests. If the JVM launcher fails, stop the run and check the desktop installation before retrying. The hardware matrix stops on the first launcher exception.
+
+
+**RV16-Pipe** is a complete educational and hardware-verified processor engineering suite built around a custom **16-bit RISC-V-inspired Harvard ISA (`RV16`)**. It combines:
+
+- **2-Pass RV16 Assembler & Python Toolchain** (`rv16/`) with Single-Cycle, Multi-Cycle (Python baseline), and 5-Stage Pipelined cycle-accurate simulators.
+- **Logisim-evolution v5.0.0 circuits** (`circuits/`), with **63/63 exact cycle/register hardware parity** verified via `--tty` CLI execution.
+- **9 End-to-End Assembly Benchmarks (`T1`–`T8b`)** covering RAW forwarding, `LW→ADD` / `LW→SW` load-use hazards, loops, `JAL`/stack subroutines, Bubble Sort, 1-bit vs. 2-bit vs. BTB branch prediction, 16-cycle hardware `MUL` vs. software multiply, and L1 data caching.
+- **Side-by-Side Visual Studio (`ui/`)** built with FastAPI + SVG datapaths comparing a Baseline core (Multi-Cycle or Single-Cycle) against the 5-Stage Pipelined core cycle-by-cycle, with time-travel playback, live Waterfall Gantt timeline, hazard/BP/cache inspectors, `.hex` export, and one-click real **Logisim CLI hardware verification**.
+
+---
+
+## Project Structure
+
+```text
+RV16-Pipe/
+├── rv16/
+│   ├── isa.py              # Unified RV16 16-bit ISA (all 16 opcodes, uniform S/B encoding)
+│   ├── assembler.py        # 2-pass assembler (labels, .data/.text/.org/.word, LI, .hex export)
+│   ├── simulator.py        # SingleCycleSim, MultiCycleSim, PipelinedSim (A/B/C1/C2/D/E)
+│   ├── logisim_gen.py      # Programmatic generator for Logisim-evolution v5.0.0 .circ files
+│   ├── logisim_runner.py   # Subprocess CLI runner & parser for logisim-evolution --tty
+│   └── cpusim_gen.py       # Generator for CPU Sim 4.x XML machine specification
+├── programs/
+│   ├── T1_raw_forwarding.asm
+│   ├── T2_load_use_stall.asm
+│   ├── T3_array_sum.asm
+│   ├── T4_fibonacci.asm
+│   ├── T5_bubble_sort.asm
+│   ├── T6_branch_stress.asm
+│   ├── T7_corner_cases.asm
+│   ├── T8a_hw_mul.asm
+│   └── T8b_sw_mul.asm
+├── circuits/
+│   ├── rv16_single_cycle.circ   # Single-Cycle Logisim v5.0.0 hardware (814 primitives)
+│   ├── rv16_pipelined.circ      # 5-Stage Pipelined Logisim v5.0.0 hardware (Config A–E, 3,812 primitives)
+│   ├── rv16_cpusim.cpu          # Early XML prototype. Use demo/RV16.cpu for execution
+│   └── build/*.hex              # Pre-assembled IMEM/DMEM Logisim v2.0 raw hex images
+├── ui/
+│   ├── launch_ui.py        # Uvicorn launcher (http://127.0.0.1:8765)
+│   ├── server.py           # FastAPI backend (/api/presets, /api/simulate, /api/verify-logisim)
+│   └── static/             # Pure ES6 + SVG interactive side-by-side studio
+├── tests/
+│   ├── test_suite.py       # Unit tests, API ASGI tests, XML checks & 63/63 Logisim HW parity
+│   └── run_benchmarks.py   # Full benchmark + Logisim --tty stats collector
+└── docs/
+    ├── ISA_SPEC.md         # Complete ISA encoding, pseudo-ops & 5-level stall priority
+    ├── ARCHITECTURE.md     # Hardware architecture, BTB/L1 Cache/MUL & Logisim component stats
+    ├── BENCHMARK_REPORT.md # Measured CPI, branch mispredict, MUL speedup & cache hit tables
+    └── benchmark_results.json
+```
+
+---
+
+## Quick Start
+
+### 1. Launch the Side-by-Side Visual Studio
+Requires Python `3.10+` (`fastapi`, `uvicorn`).
+
+```powershell
+python ui/launch_ui.py
+```
+This starts the local studio at **`http://127.0.0.1:8765`** and opens it in your browser. Inside the UI you can:
+- Pick any preset benchmark (`T1`–`T8b`) or edit custom RV16 assembly live.
+- Toggle **Baseline Mode** (Multi-Cycle vs. Single-Cycle), **Data Forwarding**, **Branch Predictor (`Static-NT`, `1-Bit`, `2-Bit`)**, **8-Entry BTB**, **16-Cycle HW MUL**, and **L1 D-Cache**.
+- Scrub or click any column in the **Pipeline Waterfall** to time-travel both cores together and watch `EX/MEM` & `MEM/WB` forwarding arcs, load-use stalls, flushes, `MUL` steps, and L1 cache hits/misses animate live.
+- Click **⚡ Verify in Logisim** (when `logisim-evolution.exe` is installed) to assemble and run the real hardware `.circ` schematics and verify exact cycle/register parity right in the UI.
+
+### 2. Run the Automated Test Suite
+Runs ISA/assembler tests, simulator parity across all 8 configs, FastAPI endpoint checks, XML circuit validation, and all **63 real `logisim-evolution.exe --tty` hardware simulations**:
+
+```powershell
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+To run Python/API/XML tests without invoking Logisim CLI (~2.5s):
+```powershell
+$env:RV16_SKIP_LOGISIM = "1"
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+### 3. Regenerate Benchmarks & Hardware Telemetry
+```powershell
+python tests/run_benchmarks.py
+```
+
+### 4. Open Directly in Logisim-evolution (`v5.0.0+`)
+1. Open [circuits/rv16_single_cycle.circ](circuits/rv16_single_cycle.circ) or [circuits/rv16_pipelined.circ](circuits/rv16_pipelined.circ) in Logisim-evolution.
+2. In `rv16_pipelined.circ`, choose any configuration circuit (`main` for C2 `2-Bit + Fwd`, `Config_A_NoFwd`, `Config_B_Fwd_StaticNT`, `Config_C1_1Bit`, `Config_D_BTB`, or `Config_E_Cache`).
+3. Right-click `IMEM` ROM and `DMEM` RAM → **Load Image...** → select matching `*_imem.hex` / `*_dmem.hex` files from [circuits/build/](circuits/build/).
+4. Enable ticks (`Ctrl+K`) and observe `OutPort`, `x1..x7`, `Cycles`, `Stalls`, `Mispredicts`, and `CacheHits/Misses`.
+
+---
+
+## Documentation
+
+- [docs/ISA_SPEC.md](docs/ISA_SPEC.md) — Instruction encodings, register ABI, memory map (`0xFFF` `OutPort`), and 5-level stall priority rules.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Datapaths, forwarding/stall logic, `8×2`-bit BP + `BTB`, iterative 16-cycle `MUL`, write-through `L1` cache, and Logisim `--tty stats` hardware resource counts.
+- [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md) — Full measured CPI, speedup, branch prediction, hardware `MUL` vs. software loop (`5.08×` instruction / `2.33×` cycle reduction), and L1 cache hit rate (`87.5%` on Bubble Sort) analysis.

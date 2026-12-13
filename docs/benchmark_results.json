@@ -1,0 +1,2583 @@
+{
+  "logisim_available": true,
+  "programs": {
+    "T1_raw_forwarding": {
+      "static_words": 13,
+      "out_log": [
+        33
+      ],
+      "configs": {
+        "Single-Cycle": {
+          "cycles": 13,
+          "instructions": 13,
+          "cpi": 1.0,
+          "ipc": 1.0,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "Multi-Cycle (CPU Sim)": {
+          "cycles": 76,
+          "instructions": 13,
+          "cpi": 5.8462,
+          "ipc": 0.1711,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "A: No-Fwd + Static-NT": {
+          "cycles": 35,
+          "instructions": 13,
+          "cpi": 2.6923,
+          "ipc": 0.3714,
+          "raw_stalls": 18,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "B: +Fwd + Load-Use + Static-NT": {
+          "cycles": 17,
+          "instructions": 13,
+          "cpi": 1.3077,
+          "ipc": 0.7647,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C1: +Fwd + 1-Bit Predictor": {
+          "cycles": 17,
+          "instructions": 13,
+          "cpi": 1.3077,
+          "ipc": 0.7647,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C2: +Fwd + 2-Bit Predictor": {
+          "cycles": 17,
+          "instructions": 13,
+          "cpi": 1.3077,
+          "ipc": 0.7647,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "D: +2-Bit + BTB (0-cyc taken)": {
+          "cycles": 17,
+          "instructions": 13,
+          "cpi": 1.3077,
+          "ipc": 0.7647,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "E: +2-Bit + L1 Cache (4-cyc RAM)": {
+          "cycles": 17,
+          "instructions": 13,
+          "cpi": 1.3077,
+          "ipc": 0.7647,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        }
+      }
+    },
+    "T2_load_use_stall": {
+      "static_words": 12,
+      "out_log": [
+        59
+      ],
+      "configs": {
+        "Single-Cycle": {
+          "cycles": 12,
+          "instructions": 12,
+          "cpi": 1.0,
+          "ipc": 1.0,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "Multi-Cycle (CPU Sim)": {
+          "cycles": 73,
+          "instructions": 12,
+          "cpi": 6.0833,
+          "ipc": 0.1644,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "A: No-Fwd + Static-NT": {
+          "cycles": 27,
+          "instructions": 12,
+          "cpi": 2.25,
+          "ipc": 0.4444,
+          "raw_stalls": 11,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "B: +Fwd + Load-Use + Static-NT": {
+          "cycles": 18,
+          "instructions": 12,
+          "cpi": 1.5,
+          "ipc": 0.6667,
+          "raw_stalls": 0,
+          "load_use_stalls": 2,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C1: +Fwd + 1-Bit Predictor": {
+          "cycles": 18,
+          "instructions": 12,
+          "cpi": 1.5,
+          "ipc": 0.6667,
+          "raw_stalls": 0,
+          "load_use_stalls": 2,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C2: +Fwd + 2-Bit Predictor": {
+          "cycles": 18,
+          "instructions": 12,
+          "cpi": 1.5,
+          "ipc": 0.6667,
+          "raw_stalls": 0,
+          "load_use_stalls": 2,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "D: +2-Bit + BTB (0-cyc taken)": {
+          "cycles": 18,
+          "instructions": 12,
+          "cpi": 1.5,
+          "ipc": 0.6667,
+          "raw_stalls": 0,
+          "load_use_stalls": 2,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "E: +2-Bit + L1 Cache (4-cyc RAM)": {
+          "cycles": 30,
+          "instructions": 12,
+          "cpi": 2.5,
+          "ipc": 0.4,
+          "raw_stalls": 0,
+          "load_use_stalls": 2,
+          "mul_stalls": 0,
+          "cache_stalls": 12,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 3,
+          "cache_read_hits": 0,
+          "cache_writes": 1,
+          "cache_hit_rate_pct": 0.0
+        }
+      }
+    },
+    "T3_array_sum": {
+      "static_words": 12,
+      "out_log": [
+        138
+      ],
+      "configs": {
+        "Single-Cycle": {
+          "cycles": 47,
+          "instructions": 47,
+          "cpi": 1.0,
+          "ipc": 1.0,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "Multi-Cycle (CPU Sim)": {
+          "cycles": 280,
+          "instructions": 47,
+          "cpi": 5.9574,
+          "ipc": 0.1679,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "A: No-Fwd + Static-NT": {
+          "cycles": 93,
+          "instructions": 47,
+          "cpi": 1.9787,
+          "ipc": 0.5054,
+          "raw_stalls": 28,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 8,
+          "branch_mispredicts": 7,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "B: +Fwd + Load-Use + Static-NT": {
+          "cycles": 65,
+          "instructions": 47,
+          "cpi": 1.383,
+          "ipc": 0.7231,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 8,
+          "branch_mispredicts": 7,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C1: +Fwd + 1-Bit Predictor": {
+          "cycles": 61,
+          "instructions": 47,
+          "cpi": 1.2979,
+          "ipc": 0.7705,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 8,
+          "branch_mispredicts": 2,
+          "branch_taken_redirects": 7,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C2: +Fwd + 2-Bit Predictor": {
+          "cycles": 61,
+          "instructions": 47,
+          "cpi": 1.2979,
+          "ipc": 0.7705,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 8,
+          "branch_mispredicts": 2,
+          "branch_taken_redirects": 7,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "D: +2-Bit + BTB (0-cyc taken)": {
+          "cycles": 55,
+          "instructions": 47,
+          "cpi": 1.1702,
+          "ipc": 0.8545,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 8,
+          "branch_mispredicts": 2,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "E: +2-Bit + L1 Cache (4-cyc RAM)": {
+          "cycles": 85,
+          "instructions": 47,
+          "cpi": 1.8085,
+          "ipc": 0.5529,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 24,
+          "branch_count": 8,
+          "branch_mispredicts": 2,
+          "branch_taken_redirects": 7,
+          "jump_flushes": 0,
+          "cache_reads": 8,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": 0.0
+        }
+      }
+    },
+    "T4_fibonacci": {
+      "static_words": 27,
+      "out_log": [
+        1,
+        1,
+        2,
+        3,
+        5,
+        8,
+        13,
+        21,
+        34,
+        55
+      ],
+      "configs": {
+        "Single-Cycle": {
+          "cycles": 180,
+          "instructions": 180,
+          "cpi": 1.0,
+          "ipc": 1.0,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "Multi-Cycle (CPU Sim)": {
+          "cycles": 1059,
+          "instructions": 180,
+          "cpi": 5.8833,
+          "ipc": 0.17,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "A: No-Fwd + Static-NT": {
+          "cycles": 328,
+          "instructions": 180,
+          "cpi": 1.8222,
+          "ipc": 0.5488,
+          "raw_stalls": 96,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 10,
+          "branch_mispredicts": 9,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 20,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "B: +Fwd + Load-Use + Static-NT": {
+          "cycles": 232,
+          "instructions": 180,
+          "cpi": 1.2889,
+          "ipc": 0.7759,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 10,
+          "branch_mispredicts": 9,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 20,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C1: +Fwd + 1-Bit Predictor": {
+          "cycles": 226,
+          "instructions": 180,
+          "cpi": 1.2556,
+          "ipc": 0.7965,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 10,
+          "branch_mispredicts": 2,
+          "branch_taken_redirects": 9,
+          "jump_flushes": 20,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C2: +Fwd + 2-Bit Predictor": {
+          "cycles": 226,
+          "instructions": 180,
+          "cpi": 1.2556,
+          "ipc": 0.7965,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 10,
+          "branch_mispredicts": 2,
+          "branch_taken_redirects": 9,
+          "jump_flushes": 20,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "D: +2-Bit + BTB (0-cyc taken)": {
+          "cycles": 218,
+          "instructions": 180,
+          "cpi": 1.2111,
+          "ipc": 0.8257,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 10,
+          "branch_mispredicts": 2,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 20,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "E: +2-Bit + L1 Cache (4-cyc RAM)": {
+          "cycles": 292,
+          "instructions": 180,
+          "cpi": 1.6222,
+          "ipc": 0.6164,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 66,
+          "branch_count": 10,
+          "branch_mispredicts": 2,
+          "branch_taken_redirects": 9,
+          "jump_flushes": 20,
+          "cache_reads": 11,
+          "cache_read_hits": 9,
+          "cache_writes": 20,
+          "cache_hit_rate_pct": 81.82
+        }
+      }
+    },
+    "T5_bubble_sort": {
+      "static_words": 25,
+      "out_log": [
+        3,
+        8,
+        11,
+        15,
+        27,
+        42,
+        64,
+        89
+      ],
+      "configs": {
+        "Single-Cycle": {
+          "cycles": 294,
+          "instructions": 294,
+          "cpi": 1.0,
+          "ipc": 1.0,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "Multi-Cycle (CPU Sim)": {
+          "cycles": 1735,
+          "instructions": 294,
+          "cpi": 5.9014,
+          "ipc": 0.1695,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "A: No-Fwd + Static-NT": {
+          "cycles": 554,
+          "instructions": 294,
+          "cpi": 1.8844,
+          "ipc": 0.5307,
+          "raw_stalls": 147,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 72,
+          "branch_mispredicts": 45,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 19,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "B: +Fwd + Load-Use + Static-NT": {
+          "cycles": 435,
+          "instructions": 294,
+          "cpi": 1.4796,
+          "ipc": 0.6759,
+          "raw_stalls": 0,
+          "load_use_stalls": 28,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 72,
+          "branch_mispredicts": 45,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 19,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C1: +Fwd + 1-Bit Predictor": {
+          "cycles": 439,
+          "instructions": 294,
+          "cpi": 1.4932,
+          "ipc": 0.6697,
+          "raw_stalls": 0,
+          "load_use_stalls": 28,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 72,
+          "branch_mispredicts": 33,
+          "branch_taken_redirects": 44,
+          "jump_flushes": 19,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C2: +Fwd + 2-Bit Predictor": {
+          "cycles": 428,
+          "instructions": 294,
+          "cpi": 1.4558,
+          "ipc": 0.6869,
+          "raw_stalls": 0,
+          "load_use_stalls": 28,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 72,
+          "branch_mispredicts": 23,
+          "branch_taken_redirects": 52,
+          "jump_flushes": 19,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "D: +2-Bit + BTB (0-cyc taken)": {
+          "cycles": 391,
+          "instructions": 294,
+          "cpi": 1.3299,
+          "ipc": 0.7519,
+          "raw_stalls": 0,
+          "load_use_stalls": 28,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 72,
+          "branch_mispredicts": 23,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 19,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "E: +2-Bit + L1 Cache (4-cyc RAM)": {
+          "cycles": 548,
+          "instructions": 294,
+          "cpi": 1.8639,
+          "ipc": 0.5365,
+          "raw_stalls": 0,
+          "load_use_stalls": 28,
+          "mul_stalls": 0,
+          "cache_stalls": 120,
+          "branch_count": 72,
+          "branch_mispredicts": 23,
+          "branch_taken_redirects": 52,
+          "jump_flushes": 19,
+          "cache_reads": 64,
+          "cache_read_hits": 56,
+          "cache_writes": 32,
+          "cache_hit_rate_pct": 87.5
+        }
+      }
+    },
+    "T6_branch_stress": {
+      "static_words": 15,
+      "out_log": [
+        24
+      ],
+      "configs": {
+        "Single-Cycle": {
+          "cycles": 88,
+          "instructions": 88,
+          "cpi": 1.0,
+          "ipc": 1.0,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "Multi-Cycle (CPU Sim)": {
+          "cycles": 498,
+          "instructions": 88,
+          "cpi": 5.6591,
+          "ipc": 0.1767,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "A: No-Fwd + Static-NT": {
+          "cycles": 198,
+          "instructions": 88,
+          "cpi": 2.25,
+          "ipc": 0.4444,
+          "raw_stalls": 64,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 28,
+          "branch_mispredicts": 21,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "B: +Fwd + Load-Use + Static-NT": {
+          "cycles": 134,
+          "instructions": 88,
+          "cpi": 1.5227,
+          "ipc": 0.6567,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 28,
+          "branch_mispredicts": 21,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C1: +Fwd + 1-Bit Predictor": {
+          "cycles": 132,
+          "instructions": 88,
+          "cpi": 1.5,
+          "ipc": 0.6667,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 28,
+          "branch_mispredicts": 13,
+          "branch_taken_redirects": 20,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C2: +Fwd + 2-Bit Predictor": {
+          "cycles": 127,
+          "instructions": 88,
+          "cpi": 1.4432,
+          "ipc": 0.6929,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 28,
+          "branch_mispredicts": 9,
+          "branch_taken_redirects": 22,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "D: +2-Bit + BTB (0-cyc taken)": {
+          "cycles": 110,
+          "instructions": 88,
+          "cpi": 1.25,
+          "ipc": 0.8,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 28,
+          "branch_mispredicts": 9,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "E: +2-Bit + L1 Cache (4-cyc RAM)": {
+          "cycles": 127,
+          "instructions": 88,
+          "cpi": 1.4432,
+          "ipc": 0.6929,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 28,
+          "branch_mispredicts": 9,
+          "branch_taken_redirects": 22,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        }
+      }
+    },
+    "T7_corner_cases": {
+      "static_words": 26,
+      "out_log": [
+        1
+      ],
+      "configs": {
+        "Single-Cycle": {
+          "cycles": 23,
+          "instructions": 23,
+          "cpi": 1.0,
+          "ipc": 1.0,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "Multi-Cycle (CPU Sim)": {
+          "cycles": 130,
+          "instructions": 23,
+          "cpi": 5.6522,
+          "ipc": 0.1769,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "A: No-Fwd + Static-NT": {
+          "cycles": 42,
+          "instructions": 23,
+          "cpi": 1.8261,
+          "ipc": 0.5476,
+          "raw_stalls": 10,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 4,
+          "branch_mispredicts": 1,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 2,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "B: +Fwd + Load-Use + Static-NT": {
+          "cycles": 32,
+          "instructions": 23,
+          "cpi": 1.3913,
+          "ipc": 0.7188,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 4,
+          "branch_mispredicts": 1,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 2,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C1: +Fwd + 1-Bit Predictor": {
+          "cycles": 32,
+          "instructions": 23,
+          "cpi": 1.3913,
+          "ipc": 0.7188,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 4,
+          "branch_mispredicts": 1,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 2,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C2: +Fwd + 2-Bit Predictor": {
+          "cycles": 32,
+          "instructions": 23,
+          "cpi": 1.3913,
+          "ipc": 0.7188,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 4,
+          "branch_mispredicts": 1,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 2,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "D: +2-Bit + BTB (0-cyc taken)": {
+          "cycles": 32,
+          "instructions": 23,
+          "cpi": 1.3913,
+          "ipc": 0.7188,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 4,
+          "branch_mispredicts": 1,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 2,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "E: +2-Bit + L1 Cache (4-cyc RAM)": {
+          "cycles": 32,
+          "instructions": 23,
+          "cpi": 1.3913,
+          "ipc": 0.7188,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 4,
+          "branch_mispredicts": 1,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 2,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        }
+      }
+    },
+    "T8a_hw_mul": {
+      "static_words": 16,
+      "out_log": [
+        476
+      ],
+      "configs": {
+        "Single-Cycle": {
+          "cycles": 40,
+          "instructions": 40,
+          "cpi": 1.0,
+          "ipc": 1.0,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "Multi-Cycle (CPU Sim)": {
+          "cycles": 302,
+          "instructions": 40,
+          "cpi": 7.55,
+          "ipc": 0.1325,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "A: No-Fwd + Static-NT": {
+          "cycles": 138,
+          "instructions": 40,
+          "cpi": 3.45,
+          "ipc": 0.2899,
+          "raw_stalls": 28,
+          "load_use_stalls": 0,
+          "mul_stalls": 60,
+          "cache_stalls": 0,
+          "branch_count": 4,
+          "branch_mispredicts": 3,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "B: +Fwd + Load-Use + Static-NT": {
+          "cycles": 114,
+          "instructions": 40,
+          "cpi": 2.85,
+          "ipc": 0.3509,
+          "raw_stalls": 0,
+          "load_use_stalls": 4,
+          "mul_stalls": 60,
+          "cache_stalls": 0,
+          "branch_count": 4,
+          "branch_mispredicts": 3,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C1: +Fwd + 1-Bit Predictor": {
+          "cycles": 114,
+          "instructions": 40,
+          "cpi": 2.85,
+          "ipc": 0.3509,
+          "raw_stalls": 0,
+          "load_use_stalls": 4,
+          "mul_stalls": 60,
+          "cache_stalls": 0,
+          "branch_count": 4,
+          "branch_mispredicts": 2,
+          "branch_taken_redirects": 3,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C2: +Fwd + 2-Bit Predictor": {
+          "cycles": 114,
+          "instructions": 40,
+          "cpi": 2.85,
+          "ipc": 0.3509,
+          "raw_stalls": 0,
+          "load_use_stalls": 4,
+          "mul_stalls": 60,
+          "cache_stalls": 0,
+          "branch_count": 4,
+          "branch_mispredicts": 2,
+          "branch_taken_redirects": 3,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "D: +2-Bit + BTB (0-cyc taken)": {
+          "cycles": 112,
+          "instructions": 40,
+          "cpi": 2.8,
+          "ipc": 0.3571,
+          "raw_stalls": 0,
+          "load_use_stalls": 4,
+          "mul_stalls": 60,
+          "cache_stalls": 0,
+          "branch_count": 4,
+          "branch_mispredicts": 2,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "E: +2-Bit + L1 Cache (4-cyc RAM)": {
+          "cycles": 138,
+          "instructions": 40,
+          "cpi": 3.45,
+          "ipc": 0.2899,
+          "raw_stalls": 0,
+          "load_use_stalls": 4,
+          "mul_stalls": 60,
+          "cache_stalls": 24,
+          "branch_count": 4,
+          "branch_mispredicts": 2,
+          "branch_taken_redirects": 3,
+          "jump_flushes": 0,
+          "cache_reads": 8,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": 0.0
+        }
+      }
+    },
+    "T8b_sw_mul": {
+      "static_words": 38,
+      "out_log": [
+        476
+      ],
+      "configs": {
+        "Single-Cycle": {
+          "cycles": 203,
+          "instructions": 203,
+          "cpi": 1.0,
+          "ipc": 1.0,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "Multi-Cycle (CPU Sim)": {
+          "cycles": 1176,
+          "instructions": 203,
+          "cpi": 5.7931,
+          "ipc": 0.1726,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 0,
+          "branch_mispredicts": 0,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 0,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "A: No-Fwd + Static-NT": {
+          "cycles": 321,
+          "instructions": 203,
+          "cpi": 1.5813,
+          "ipc": 0.6324,
+          "raw_stalls": 58,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 40,
+          "branch_mispredicts": 14,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 24,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "B: +Fwd + Load-Use + Static-NT": {
+          "cycles": 263,
+          "instructions": 203,
+          "cpi": 1.2956,
+          "ipc": 0.7719,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 40,
+          "branch_mispredicts": 14,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 24,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C1: +Fwd + 1-Bit Predictor": {
+          "cycles": 274,
+          "instructions": 203,
+          "cpi": 1.3498,
+          "ipc": 0.7409,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 40,
+          "branch_mispredicts": 17,
+          "branch_taken_redirects": 13,
+          "jump_flushes": 24,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "C2: +Fwd + 2-Bit Predictor": {
+          "cycles": 266,
+          "instructions": 203,
+          "cpi": 1.3103,
+          "ipc": 0.7632,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 40,
+          "branch_mispredicts": 14,
+          "branch_taken_redirects": 6,
+          "jump_flushes": 24,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "D: +2-Bit + BTB (0-cyc taken)": {
+          "cycles": 263,
+          "instructions": 203,
+          "cpi": 1.2956,
+          "ipc": 0.7719,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 0,
+          "branch_count": 40,
+          "branch_mispredicts": 14,
+          "branch_taken_redirects": 0,
+          "jump_flushes": 24,
+          "cache_reads": 0,
+          "cache_read_hits": 0,
+          "cache_writes": 0,
+          "cache_hit_rate_pct": null
+        },
+        "E: +2-Bit + L1 Cache (4-cyc RAM)": {
+          "cycles": 350,
+          "instructions": 203,
+          "cpi": 1.7241,
+          "ipc": 0.58,
+          "raw_stalls": 0,
+          "load_use_stalls": 0,
+          "mul_stalls": 0,
+          "cache_stalls": 84,
+          "branch_count": 40,
+          "branch_mispredicts": 14,
+          "branch_taken_redirects": 6,
+          "jump_flushes": 24,
+          "cache_reads": 24,
+          "cache_read_hits": 12,
+          "cache_writes": 16,
+          "cache_hit_rate_pct": 50.0
+        }
+      }
+    }
+  },
+  "hardware_stats": {
+    "Single-Cycle": {
+      "toplevel": "main",
+      "parsed": {
+        "component_types": 22,
+        "total_without_subcircuits": {
+          "unique": 814,
+          "recursive": 814
+        },
+        "total_with_subcircuits": {
+          "unique": 817,
+          "recursive": 817
+        },
+        "breakdown": [
+          {
+            "component": "ALU16",
+            "library": "rv16_single_cycle",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Decoder16",
+            "library": "rv16_single_cycle",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "RegFile8x16",
+            "library": "rv16_single_cycle",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Splitter",
+            "library": "Wiring",
+            "unique": 10,
+            "recursive": 10
+          },
+          {
+            "component": "Pin",
+            "library": "Wiring",
+            "unique": 55,
+            "recursive": 55
+          },
+          {
+            "component": "Tunnel",
+            "library": "Wiring",
+            "unique": 587,
+            "recursive": 587
+          },
+          {
+            "component": "Clock",
+            "library": "Wiring",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Constant",
+            "library": "Wiring",
+            "unique": 35,
+            "recursive": 35
+          },
+          {
+            "component": "Bit Extender",
+            "library": "Wiring",
+            "unique": 3,
+            "recursive": 3
+          },
+          {
+            "component": "NOT Gate",
+            "library": "Gates",
+            "unique": 3,
+            "recursive": 3
+          },
+          {
+            "component": "AND Gate",
+            "library": "Gates",
+            "unique": 15,
+            "recursive": 15
+          },
+          {
+            "component": "OR Gate",
+            "library": "Gates",
+            "unique": 38,
+            "recursive": 38
+          },
+          {
+            "component": "XOR Gate",
+            "library": "Gates",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Multiplexer",
+            "library": "Plexers",
+            "unique": 19,
+            "recursive": 19
+          },
+          {
+            "component": "Adder",
+            "library": "Arithmetic",
+            "unique": 5,
+            "recursive": 5
+          },
+          {
+            "component": "Subtractor",
+            "library": "Arithmetic",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Multiplier",
+            "library": "Arithmetic",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Comparator",
+            "library": "Arithmetic",
+            "unique": 25,
+            "recursive": 25
+          },
+          {
+            "component": "Shifter",
+            "library": "Arithmetic",
+            "unique": 2,
+            "recursive": 2
+          },
+          {
+            "component": "Register",
+            "library": "Memory",
+            "unique": 11,
+            "recursive": 11
+          },
+          {
+            "component": "RAM",
+            "library": "Memory",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "ROM",
+            "library": "Memory",
+            "unique": 1,
+            "recursive": 1
+          }
+        ]
+      },
+      "raw_stats": "1\t  1\tALU16       \trv16_single_cycle\n1\t  1\tDecoder16   \trv16_single_cycle\n1\t  1\tRegFile8x16 \trv16_single_cycle\n10\t 10\tSplitter    \tWiring\n55\t 55\tPin         \tWiring\n587\t587\tTunnel      \tWiring\n1\t  1\tClock       \tWiring\n35\t 35\tConstant    \tWiring\n3\t  3\tBit Extender\tWiring\n3\t  3\tNOT Gate    \tGates\n15\t 15\tAND Gate    \tGates\n38\t 38\tOR Gate     \tGates\n1\t  1\tXOR Gate    \tGates\n19\t 19\tMultiplexer \tPlexers\n5\t  5\tAdder       \tArithmetic\n1\t  1\tSubtractor  \tArithmetic\n1\t  1\tMultiplier  \tArithmetic\n25\t 25\tComparator  \tArithmetic\n2\t  2\tShifter     \tArithmetic\n11\t 11\tRegister    \tMemory\n1\t  1\tRAM         \tMemory\n1\t  1\tROM         \tMemory\n814\t814\tTOTAL (without project\ufffds sub circuits)\n817\t817\tTOTAL (with sub circuits)"
+    },
+    "C2: +Fwd + 2-Bit Predictor": {
+      "toplevel": "main",
+      "parsed": {
+        "component_types": 26,
+        "total_without_subcircuits": {
+          "unique": 3812,
+          "recursive": 3812
+        },
+        "total_with_subcircuits": {
+          "unique": 3819,
+          "recursive": 3819
+        },
+        "breakdown": [
+          {
+            "component": "ALU16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Decoder16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "RegFile8x16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "MultiCycleMul16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "BranchPred8x2",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "L1DataCache16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "RV16_Pipe_Core",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Splitter",
+            "library": "Wiring",
+            "unique": 24,
+            "recursive": 24
+          },
+          {
+            "component": "Pin",
+            "library": "Wiring",
+            "unique": 115,
+            "recursive": 115
+          },
+          {
+            "component": "Tunnel",
+            "library": "Wiring",
+            "unique": 2905,
+            "recursive": 2905
+          },
+          {
+            "component": "Clock",
+            "library": "Wiring",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Constant",
+            "library": "Wiring",
+            "unique": 96,
+            "recursive": 96
+          },
+          {
+            "component": "Bit Extender",
+            "library": "Wiring",
+            "unique": 4,
+            "recursive": 4
+          },
+          {
+            "component": "NOT Gate",
+            "library": "Gates",
+            "unique": 23,
+            "recursive": 23
+          },
+          {
+            "component": "AND Gate",
+            "library": "Gates",
+            "unique": 208,
+            "recursive": 208
+          },
+          {
+            "component": "OR Gate",
+            "library": "Gates",
+            "unique": 74,
+            "recursive": 74
+          },
+          {
+            "component": "XOR Gate",
+            "library": "Gates",
+            "unique": 2,
+            "recursive": 2
+          },
+          {
+            "component": "Multiplexer",
+            "library": "Plexers",
+            "unique": 98,
+            "recursive": 98
+          },
+          {
+            "component": "Adder",
+            "library": "Arithmetic",
+            "unique": 14,
+            "recursive": 14
+          },
+          {
+            "component": "Subtractor",
+            "library": "Arithmetic",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Multiplier",
+            "library": "Arithmetic",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Comparator",
+            "library": "Arithmetic",
+            "unique": 76,
+            "recursive": 76
+          },
+          {
+            "component": "Shifter",
+            "library": "Arithmetic",
+            "unique": 4,
+            "recursive": 4
+          },
+          {
+            "component": "Register",
+            "library": "Memory",
+            "unique": 164,
+            "recursive": 164
+          },
+          {
+            "component": "RAM",
+            "library": "Memory",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "ROM",
+            "library": "Memory",
+            "unique": 1,
+            "recursive": 1
+          }
+        ]
+      },
+      "raw_stats": "1\t   1\tALU16          \trv16_pipelined\n1\t   1\tDecoder16      \trv16_pipelined\n1\t   1\tRegFile8x16    \trv16_pipelined\n1\t   1\tMultiCycleMul16\trv16_pipelined\n1\t   1\tBranchPred8x2  \trv16_pipelined\n1\t   1\tL1DataCache16  \trv16_pipelined\n1\t   1\tRV16_Pipe_Core \trv16_pipelined\n24\t  24\tSplitter       \tWiring\n115\t 115\tPin            \tWiring\n2905\t2905\tTunnel         \tWiring\n1\t   1\tClock          \tWiring\n96\t  96\tConstant       \tWiring\n4\t   4\tBit Extender   \tWiring\n23\t  23\tNOT Gate       \tGates\n208\t 208\tAND Gate       \tGates\n74\t  74\tOR Gate        \tGates\n2\t   2\tXOR Gate       \tGates\n98\t  98\tMultiplexer    \tPlexers\n14\t  14\tAdder          \tArithmetic\n1\t   1\tSubtractor     \tArithmetic\n1\t   1\tMultiplier     \tArithmetic\n76\t  76\tComparator     \tArithmetic\n4\t   4\tShifter        \tArithmetic\n164\t 164\tRegister       \tMemory\n1\t   1\tRAM            \tMemory\n1\t   1\tROM            \tMemory\n3812\t3812\tTOTAL (without project\ufffds sub circuits)\n3819\t3819\tTOTAL (with sub circuits)"
+    },
+    "A: No-Fwd + Static-NT": {
+      "toplevel": "Config_A_NoFwd",
+      "parsed": {
+        "component_types": 26,
+        "total_without_subcircuits": {
+          "unique": 3812,
+          "recursive": 3812
+        },
+        "total_with_subcircuits": {
+          "unique": 3819,
+          "recursive": 3819
+        },
+        "breakdown": [
+          {
+            "component": "ALU16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Decoder16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "RegFile8x16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "MultiCycleMul16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "BranchPred8x2",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "L1DataCache16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "RV16_Pipe_Core",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Splitter",
+            "library": "Wiring",
+            "unique": 24,
+            "recursive": 24
+          },
+          {
+            "component": "Pin",
+            "library": "Wiring",
+            "unique": 115,
+            "recursive": 115
+          },
+          {
+            "component": "Tunnel",
+            "library": "Wiring",
+            "unique": 2905,
+            "recursive": 2905
+          },
+          {
+            "component": "Clock",
+            "library": "Wiring",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Constant",
+            "library": "Wiring",
+            "unique": 96,
+            "recursive": 96
+          },
+          {
+            "component": "Bit Extender",
+            "library": "Wiring",
+            "unique": 4,
+            "recursive": 4
+          },
+          {
+            "component": "NOT Gate",
+            "library": "Gates",
+            "unique": 23,
+            "recursive": 23
+          },
+          {
+            "component": "AND Gate",
+            "library": "Gates",
+            "unique": 208,
+            "recursive": 208
+          },
+          {
+            "component": "OR Gate",
+            "library": "Gates",
+            "unique": 74,
+            "recursive": 74
+          },
+          {
+            "component": "XOR Gate",
+            "library": "Gates",
+            "unique": 2,
+            "recursive": 2
+          },
+          {
+            "component": "Multiplexer",
+            "library": "Plexers",
+            "unique": 98,
+            "recursive": 98
+          },
+          {
+            "component": "Adder",
+            "library": "Arithmetic",
+            "unique": 14,
+            "recursive": 14
+          },
+          {
+            "component": "Subtractor",
+            "library": "Arithmetic",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Multiplier",
+            "library": "Arithmetic",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Comparator",
+            "library": "Arithmetic",
+            "unique": 76,
+            "recursive": 76
+          },
+          {
+            "component": "Shifter",
+            "library": "Arithmetic",
+            "unique": 4,
+            "recursive": 4
+          },
+          {
+            "component": "Register",
+            "library": "Memory",
+            "unique": 164,
+            "recursive": 164
+          },
+          {
+            "component": "RAM",
+            "library": "Memory",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "ROM",
+            "library": "Memory",
+            "unique": 1,
+            "recursive": 1
+          }
+        ]
+      },
+      "raw_stats": "1\t   1\tALU16          \trv16_pipelined\n1\t   1\tDecoder16      \trv16_pipelined\n1\t   1\tRegFile8x16    \trv16_pipelined\n1\t   1\tMultiCycleMul16\trv16_pipelined\n1\t   1\tBranchPred8x2  \trv16_pipelined\n1\t   1\tL1DataCache16  \trv16_pipelined\n1\t   1\tRV16_Pipe_Core \trv16_pipelined\n24\t  24\tSplitter       \tWiring\n115\t 115\tPin            \tWiring\n2905\t2905\tTunnel         \tWiring\n1\t   1\tClock          \tWiring\n96\t  96\tConstant       \tWiring\n4\t   4\tBit Extender   \tWiring\n23\t  23\tNOT Gate       \tGates\n208\t 208\tAND Gate       \tGates\n74\t  74\tOR Gate        \tGates\n2\t   2\tXOR Gate       \tGates\n98\t  98\tMultiplexer    \tPlexers\n14\t  14\tAdder          \tArithmetic\n1\t   1\tSubtractor     \tArithmetic\n1\t   1\tMultiplier     \tArithmetic\n76\t  76\tComparator     \tArithmetic\n4\t   4\tShifter        \tArithmetic\n164\t 164\tRegister       \tMemory\n1\t   1\tRAM            \tMemory\n1\t   1\tROM            \tMemory\n3812\t3812\tTOTAL (without project\ufffds sub circuits)\n3819\t3819\tTOTAL (with sub circuits)"
+    },
+    "B: +Fwd + Load-Use + Static-NT": {
+      "toplevel": "Config_B_Fwd_StaticNT",
+      "parsed": {
+        "component_types": 26,
+        "total_without_subcircuits": {
+          "unique": 3812,
+          "recursive": 3812
+        },
+        "total_with_subcircuits": {
+          "unique": 3819,
+          "recursive": 3819
+        },
+        "breakdown": [
+          {
+            "component": "ALU16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Decoder16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "RegFile8x16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "MultiCycleMul16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "BranchPred8x2",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "L1DataCache16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "RV16_Pipe_Core",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Splitter",
+            "library": "Wiring",
+            "unique": 24,
+            "recursive": 24
+          },
+          {
+            "component": "Pin",
+            "library": "Wiring",
+            "unique": 115,
+            "recursive": 115
+          },
+          {
+            "component": "Tunnel",
+            "library": "Wiring",
+            "unique": 2905,
+            "recursive": 2905
+          },
+          {
+            "component": "Clock",
+            "library": "Wiring",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Constant",
+            "library": "Wiring",
+            "unique": 96,
+            "recursive": 96
+          },
+          {
+            "component": "Bit Extender",
+            "library": "Wiring",
+            "unique": 4,
+            "recursive": 4
+          },
+          {
+            "component": "NOT Gate",
+            "library": "Gates",
+            "unique": 23,
+            "recursive": 23
+          },
+          {
+            "component": "AND Gate",
+            "library": "Gates",
+            "unique": 208,
+            "recursive": 208
+          },
+          {
+            "component": "OR Gate",
+            "library": "Gates",
+            "unique": 74,
+            "recursive": 74
+          },
+          {
+            "component": "XOR Gate",
+            "library": "Gates",
+            "unique": 2,
+            "recursive": 2
+          },
+          {
+            "component": "Multiplexer",
+            "library": "Plexers",
+            "unique": 98,
+            "recursive": 98
+          },
+          {
+            "component": "Adder",
+            "library": "Arithmetic",
+            "unique": 14,
+            "recursive": 14
+          },
+          {
+            "component": "Subtractor",
+            "library": "Arithmetic",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Multiplier",
+            "library": "Arithmetic",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Comparator",
+            "library": "Arithmetic",
+            "unique": 76,
+            "recursive": 76
+          },
+          {
+            "component": "Shifter",
+            "library": "Arithmetic",
+            "unique": 4,
+            "recursive": 4
+          },
+          {
+            "component": "Register",
+            "library": "Memory",
+            "unique": 164,
+            "recursive": 164
+          },
+          {
+            "component": "RAM",
+            "library": "Memory",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "ROM",
+            "library": "Memory",
+            "unique": 1,
+            "recursive": 1
+          }
+        ]
+      },
+      "raw_stats": "1\t   1\tALU16          \trv16_pipelined\n1\t   1\tDecoder16      \trv16_pipelined\n1\t   1\tRegFile8x16    \trv16_pipelined\n1\t   1\tMultiCycleMul16\trv16_pipelined\n1\t   1\tBranchPred8x2  \trv16_pipelined\n1\t   1\tL1DataCache16  \trv16_pipelined\n1\t   1\tRV16_Pipe_Core \trv16_pipelined\n24\t  24\tSplitter       \tWiring\n115\t 115\tPin            \tWiring\n2905\t2905\tTunnel         \tWiring\n1\t   1\tClock          \tWiring\n96\t  96\tConstant       \tWiring\n4\t   4\tBit Extender   \tWiring\n23\t  23\tNOT Gate       \tGates\n208\t 208\tAND Gate       \tGates\n74\t  74\tOR Gate        \tGates\n2\t   2\tXOR Gate       \tGates\n98\t  98\tMultiplexer    \tPlexers\n14\t  14\tAdder          \tArithmetic\n1\t   1\tSubtractor     \tArithmetic\n1\t   1\tMultiplier     \tArithmetic\n76\t  76\tComparator     \tArithmetic\n4\t   4\tShifter        \tArithmetic\n164\t 164\tRegister       \tMemory\n1\t   1\tRAM            \tMemory\n1\t   1\tROM            \tMemory\n3812\t3812\tTOTAL (without project\ufffds sub circuits)\n3819\t3819\tTOTAL (with sub circuits)"
+    },
+    "C1: +Fwd + 1-Bit Predictor": {
+      "toplevel": "Config_C1_1Bit",
+      "parsed": {
+        "component_types": 26,
+        "total_without_subcircuits": {
+          "unique": 3812,
+          "recursive": 3812
+        },
+        "total_with_subcircuits": {
+          "unique": 3819,
+          "recursive": 3819
+        },
+        "breakdown": [
+          {
+            "component": "ALU16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Decoder16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "RegFile8x16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "MultiCycleMul16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "BranchPred8x2",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "L1DataCache16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "RV16_Pipe_Core",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Splitter",
+            "library": "Wiring",
+            "unique": 24,
+            "recursive": 24
+          },
+          {
+            "component": "Pin",
+            "library": "Wiring",
+            "unique": 115,
+            "recursive": 115
+          },
+          {
+            "component": "Tunnel",
+            "library": "Wiring",
+            "unique": 2905,
+            "recursive": 2905
+          },
+          {
+            "component": "Clock",
+            "library": "Wiring",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Constant",
+            "library": "Wiring",
+            "unique": 96,
+            "recursive": 96
+          },
+          {
+            "component": "Bit Extender",
+            "library": "Wiring",
+            "unique": 4,
+            "recursive": 4
+          },
+          {
+            "component": "NOT Gate",
+            "library": "Gates",
+            "unique": 23,
+            "recursive": 23
+          },
+          {
+            "component": "AND Gate",
+            "library": "Gates",
+            "unique": 208,
+            "recursive": 208
+          },
+          {
+            "component": "OR Gate",
+            "library": "Gates",
+            "unique": 74,
+            "recursive": 74
+          },
+          {
+            "component": "XOR Gate",
+            "library": "Gates",
+            "unique": 2,
+            "recursive": 2
+          },
+          {
+            "component": "Multiplexer",
+            "library": "Plexers",
+            "unique": 98,
+            "recursive": 98
+          },
+          {
+            "component": "Adder",
+            "library": "Arithmetic",
+            "unique": 14,
+            "recursive": 14
+          },
+          {
+            "component": "Subtractor",
+            "library": "Arithmetic",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Multiplier",
+            "library": "Arithmetic",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Comparator",
+            "library": "Arithmetic",
+            "unique": 76,
+            "recursive": 76
+          },
+          {
+            "component": "Shifter",
+            "library": "Arithmetic",
+            "unique": 4,
+            "recursive": 4
+          },
+          {
+            "component": "Register",
+            "library": "Memory",
+            "unique": 164,
+            "recursive": 164
+          },
+          {
+            "component": "RAM",
+            "library": "Memory",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "ROM",
+            "library": "Memory",
+            "unique": 1,
+            "recursive": 1
+          }
+        ]
+      },
+      "raw_stats": "1\t   1\tALU16          \trv16_pipelined\n1\t   1\tDecoder16      \trv16_pipelined\n1\t   1\tRegFile8x16    \trv16_pipelined\n1\t   1\tMultiCycleMul16\trv16_pipelined\n1\t   1\tBranchPred8x2  \trv16_pipelined\n1\t   1\tL1DataCache16  \trv16_pipelined\n1\t   1\tRV16_Pipe_Core \trv16_pipelined\n24\t  24\tSplitter       \tWiring\n115\t 115\tPin            \tWiring\n2905\t2905\tTunnel         \tWiring\n1\t   1\tClock          \tWiring\n96\t  96\tConstant       \tWiring\n4\t   4\tBit Extender   \tWiring\n23\t  23\tNOT Gate       \tGates\n208\t 208\tAND Gate       \tGates\n74\t  74\tOR Gate        \tGates\n2\t   2\tXOR Gate       \tGates\n98\t  98\tMultiplexer    \tPlexers\n14\t  14\tAdder          \tArithmetic\n1\t   1\tSubtractor     \tArithmetic\n1\t   1\tMultiplier     \tArithmetic\n76\t  76\tComparator     \tArithmetic\n4\t   4\tShifter        \tArithmetic\n164\t 164\tRegister       \tMemory\n1\t   1\tRAM            \tMemory\n1\t   1\tROM            \tMemory\n3812\t3812\tTOTAL (without project\ufffds sub circuits)\n3819\t3819\tTOTAL (with sub circuits)"
+    },
+    "D: +2-Bit + BTB (0-cyc taken)": {
+      "toplevel": "Config_D_BTB",
+      "parsed": {
+        "component_types": 26,
+        "total_without_subcircuits": {
+          "unique": 3812,
+          "recursive": 3812
+        },
+        "total_with_subcircuits": {
+          "unique": 3819,
+          "recursive": 3819
+        },
+        "breakdown": [
+          {
+            "component": "ALU16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Decoder16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "RegFile8x16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "MultiCycleMul16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "BranchPred8x2",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "L1DataCache16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "RV16_Pipe_Core",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Splitter",
+            "library": "Wiring",
+            "unique": 24,
+            "recursive": 24
+          },
+          {
+            "component": "Pin",
+            "library": "Wiring",
+            "unique": 115,
+            "recursive": 115
+          },
+          {
+            "component": "Tunnel",
+            "library": "Wiring",
+            "unique": 2905,
+            "recursive": 2905
+          },
+          {
+            "component": "Clock",
+            "library": "Wiring",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Constant",
+            "library": "Wiring",
+            "unique": 96,
+            "recursive": 96
+          },
+          {
+            "component": "Bit Extender",
+            "library": "Wiring",
+            "unique": 4,
+            "recursive": 4
+          },
+          {
+            "component": "NOT Gate",
+            "library": "Gates",
+            "unique": 23,
+            "recursive": 23
+          },
+          {
+            "component": "AND Gate",
+            "library": "Gates",
+            "unique": 208,
+            "recursive": 208
+          },
+          {
+            "component": "OR Gate",
+            "library": "Gates",
+            "unique": 74,
+            "recursive": 74
+          },
+          {
+            "component": "XOR Gate",
+            "library": "Gates",
+            "unique": 2,
+            "recursive": 2
+          },
+          {
+            "component": "Multiplexer",
+            "library": "Plexers",
+            "unique": 98,
+            "recursive": 98
+          },
+          {
+            "component": "Adder",
+            "library": "Arithmetic",
+            "unique": 14,
+            "recursive": 14
+          },
+          {
+            "component": "Subtractor",
+            "library": "Arithmetic",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Multiplier",
+            "library": "Arithmetic",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Comparator",
+            "library": "Arithmetic",
+            "unique": 76,
+            "recursive": 76
+          },
+          {
+            "component": "Shifter",
+            "library": "Arithmetic",
+            "unique": 4,
+            "recursive": 4
+          },
+          {
+            "component": "Register",
+            "library": "Memory",
+            "unique": 164,
+            "recursive": 164
+          },
+          {
+            "component": "RAM",
+            "library": "Memory",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "ROM",
+            "library": "Memory",
+            "unique": 1,
+            "recursive": 1
+          }
+        ]
+      },
+      "raw_stats": "1\t   1\tALU16          \trv16_pipelined\n1\t   1\tDecoder16      \trv16_pipelined\n1\t   1\tRegFile8x16    \trv16_pipelined\n1\t   1\tMultiCycleMul16\trv16_pipelined\n1\t   1\tBranchPred8x2  \trv16_pipelined\n1\t   1\tL1DataCache16  \trv16_pipelined\n1\t   1\tRV16_Pipe_Core \trv16_pipelined\n24\t  24\tSplitter       \tWiring\n115\t 115\tPin            \tWiring\n2905\t2905\tTunnel         \tWiring\n1\t   1\tClock          \tWiring\n96\t  96\tConstant       \tWiring\n4\t   4\tBit Extender   \tWiring\n23\t  23\tNOT Gate       \tGates\n208\t 208\tAND Gate       \tGates\n74\t  74\tOR Gate        \tGates\n2\t   2\tXOR Gate       \tGates\n98\t  98\tMultiplexer    \tPlexers\n14\t  14\tAdder          \tArithmetic\n1\t   1\tSubtractor     \tArithmetic\n1\t   1\tMultiplier     \tArithmetic\n76\t  76\tComparator     \tArithmetic\n4\t   4\tShifter        \tArithmetic\n164\t 164\tRegister       \tMemory\n1\t   1\tRAM            \tMemory\n1\t   1\tROM            \tMemory\n3812\t3812\tTOTAL (without project\ufffds sub circuits)\n3819\t3819\tTOTAL (with sub circuits)"
+    },
+    "E: +2-Bit + L1 Cache (4-cyc RAM)": {
+      "toplevel": "Config_E_Cache",
+      "parsed": {
+        "component_types": 26,
+        "total_without_subcircuits": {
+          "unique": 3812,
+          "recursive": 3812
+        },
+        "total_with_subcircuits": {
+          "unique": 3819,
+          "recursive": 3819
+        },
+        "breakdown": [
+          {
+            "component": "ALU16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Decoder16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "RegFile8x16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "MultiCycleMul16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "BranchPred8x2",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "L1DataCache16",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "RV16_Pipe_Core",
+            "library": "rv16_pipelined",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Splitter",
+            "library": "Wiring",
+            "unique": 24,
+            "recursive": 24
+          },
+          {
+            "component": "Pin",
+            "library": "Wiring",
+            "unique": 115,
+            "recursive": 115
+          },
+          {
+            "component": "Tunnel",
+            "library": "Wiring",
+            "unique": 2905,
+            "recursive": 2905
+          },
+          {
+            "component": "Clock",
+            "library": "Wiring",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Constant",
+            "library": "Wiring",
+            "unique": 96,
+            "recursive": 96
+          },
+          {
+            "component": "Bit Extender",
+            "library": "Wiring",
+            "unique": 4,
+            "recursive": 4
+          },
+          {
+            "component": "NOT Gate",
+            "library": "Gates",
+            "unique": 23,
+            "recursive": 23
+          },
+          {
+            "component": "AND Gate",
+            "library": "Gates",
+            "unique": 208,
+            "recursive": 208
+          },
+          {
+            "component": "OR Gate",
+            "library": "Gates",
+            "unique": 74,
+            "recursive": 74
+          },
+          {
+            "component": "XOR Gate",
+            "library": "Gates",
+            "unique": 2,
+            "recursive": 2
+          },
+          {
+            "component": "Multiplexer",
+            "library": "Plexers",
+            "unique": 98,
+            "recursive": 98
+          },
+          {
+            "component": "Adder",
+            "library": "Arithmetic",
+            "unique": 14,
+            "recursive": 14
+          },
+          {
+            "component": "Subtractor",
+            "library": "Arithmetic",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Multiplier",
+            "library": "Arithmetic",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "Comparator",
+            "library": "Arithmetic",
+            "unique": 76,
+            "recursive": 76
+          },
+          {
+            "component": "Shifter",
+            "library": "Arithmetic",
+            "unique": 4,
+            "recursive": 4
+          },
+          {
+            "component": "Register",
+            "library": "Memory",
+            "unique": 164,
+            "recursive": 164
+          },
+          {
+            "component": "RAM",
+            "library": "Memory",
+            "unique": 1,
+            "recursive": 1
+          },
+          {
+            "component": "ROM",
+            "library": "Memory",
+            "unique": 1,
+            "recursive": 1
+          }
+        ]
+      },
+      "raw_stats": "1\t   1\tALU16          \trv16_pipelined\n1\t   1\tDecoder16      \trv16_pipelined\n1\t   1\tRegFile8x16    \trv16_pipelined\n1\t   1\tMultiCycleMul16\trv16_pipelined\n1\t   1\tBranchPred8x2  \trv16_pipelined\n1\t   1\tL1DataCache16  \trv16_pipelined\n1\t   1\tRV16_Pipe_Core \trv16_pipelined\n24\t  24\tSplitter       \tWiring\n115\t 115\tPin            \tWiring\n2905\t2905\tTunnel         \tWiring\n1\t   1\tClock          \tWiring\n96\t  96\tConstant       \tWiring\n4\t   4\tBit Extender   \tWiring\n23\t  23\tNOT Gate       \tGates\n208\t 208\tAND Gate       \tGates\n74\t  74\tOR Gate        \tGates\n2\t   2\tXOR Gate       \tGates\n98\t  98\tMultiplexer    \tPlexers\n14\t  14\tAdder          \tArithmetic\n1\t   1\tSubtractor     \tArithmetic\n1\t   1\tMultiplier     \tArithmetic\n76\t  76\tComparator     \tArithmetic\n4\t   4\tShifter        \tArithmetic\n164\t 164\tRegister       \tMemory\n1\t   1\tRAM            \tMemory\n1\t   1\tROM            \tMemory\n3812\t3812\tTOTAL (without project\ufffds sub circuits)\n3819\t3819\tTOTAL (with sub circuits)"
+    }
+  },
+  "hardware_parity": {
+    "total_checks": 63,
+    "passed": 63,
+    "failures": []
+  }
+}

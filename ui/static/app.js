@@ -1,0 +1,550 @@
+// RV16-Pipe Workbench frontend state, time-travel playback, inspectors, and Logisim HW verifier
+
+(() => {
+  const REG_ABI = ["zero", "a0", "a1", "t0", "t1", "s0", "sp", "ra"];
+  const BP_NAMES = ["00 SN", "01 WN", "10 WT", "11 ST"];
+
+  const PLAY_SVG = `<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 3.2v9.6L12.2 8 4.5 3.2Z"/></svg><span>Play</span>`;
+  const PAUSE_SVG = `<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="3" height="10" rx="0.6"/><rect x="9" y="3" width="3" height="10" rx="0.6"/></svg><span>Pause</span>`;
+
+  const state = {
+    presets: [],
+    simData: null,
+    cursor: 0,
+    playing: false,
+    timer: null,
+    hz: 6,
+  };
+
+  const el = (id) => document.getElementById(id);
+
+  function getConfig() {
+    return {
+      source: el("asmEditor").value,
+      baseline_mode: el("cfgBaseline").value,
+      forwarding: el("cfgFwd").checked,
+      branch_mode: el("cfgBpMode").value,
+      use_btb: el("cfgBtb").checked,
+      hw_mul: el("cfgMul").checked,
+      mul_cycles: 16,
+      use_cache: el("cfgCache").checked,
+      ram_latency: 4,
+    };
+  }
+
+  async function loadPresets() {
+    const res = await fetch("/api/presets");
+    const data = await res.json();
+    state.presets = data.presets || [];
+    const sel = el("presetSelect");
+    sel.innerHTML = "";
+    state.presets.forEach((p, idx) => {
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = p.title;
+      if (idx === 0) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    if (!data.logisim_available) {
+      el("btnVerifyHw").disabled = true;
+      el("btnVerifyHw").title = "Logisim-evolution executable not detected";
+    }
+    if (state.presets.length > 0) {
+      el("asmEditor").value = state.presets[0].source;
+      await runSimulation();
+    }
+  }
+
+  async function runSimulation() {
+    pause();
+    el("asmError").textContent = "";
+    const cfg = getConfig();
+    try {
+      const res = await fetch("/api/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cfg),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        el("asmError").textContent = data.detail || "Assembly error";
+        return;
+      }
+      state.simData = data;
+      const maxIdx = Math.max(data.baseline.trace.length, data.pipeline.trace.length) - 1;
+      state.cursor = 0;
+      el("cycleScrubber").max = Math.max(0, maxIdx);
+      el("cycleScrubber").value = 0;
+
+      renderListingTable();
+      renderGantt();
+      renderBenchmarks();
+      renderFrame();
+    } catch (err) {
+      el("asmError").textContent = String(err);
+    }
+  }
+
+  function currentFrames() {
+    if (!state.simData) return { base: null, pipe: null, prevPipe: null };
+    const bTrace = state.simData.baseline.trace;
+    const pTrace = state.simData.pipeline.trace;
+    const bIdx = Math.min(state.cursor, Math.max(0, bTrace.length - 1));
+    const pIdx = Math.min(state.cursor, Math.max(0, pTrace.length - 1));
+    return {
+      base: bTrace[bIdx] || null,
+      prevBase: bIdx > 0 ? bTrace[bIdx - 1] : null,
+      pipe: pTrace[pIdx] || null,
+      prevPipe: pIdx > 0 ? pTrace[pIdx - 1] : null,
+    };
+  }
+
+  function renderFrame() {
+    if (!state.simData) return;
+    const cfg = getConfig();
+    const { base, pipe, prevPipe } = currentFrames();
+    const maxLen = Math.max(state.simData.baseline.trace.length, state.simData.pipeline.trace.length);
+
+    el("cycleScrubber").value = state.cursor;
+    el("cycleLabel").textContent = `Cycle ${state.cursor + 1} / ${maxLen}`;
+
+    // 1. Baseline Panel
+    el("baseTitle").textContent =
+      cfg.baseline_mode === "singlecycle"
+        ? "Baseline: Single-Cycle Core (1.0 CPI)"
+        : "Baseline: Multi-Cycle Reference (CPU Sim)";
+    if (base) {
+      const bInst = base.instructions || 0;
+      el("baseCyclePill").textContent = `Cycle: ${base.cycle}`;
+      el("baseInstPill").textContent = `Retired: ${bInst}`;
+      el("baseCpiPill").textContent = `CPI: ${bInst ? (base.cycle / bInst).toFixed(2) : "—"}`;
+      el("basePcCode").textContent = `0x${(base.pc || 0).toString(16).toUpperCase().padStart(3, "0")}`;
+      el("baseAsmCode").textContent = base.asm || "NOP";
+      el("baseStatusCode").textContent = base.halted ? "HALTED" : "RUNNING";
+
+      const steps =
+        cfg.baseline_mode === "singlecycle"
+          ? ["FETCH + DECODE + EXEC + MEM + WB (1 Cycle)"]
+          : ["FETCH_1", "FETCH_2", "FETCH_3", "DECODE", "EXEC", "EXEC_MUL", "MEM", "WB"];
+      el("baseMicroBar").innerHTML = steps
+        .map((st) => `<span class="micro-pill ${(base.state === st || cfg.baseline_mode === "singlecycle") ? "active" : ""}">${st}</span>`)
+        .join("");
+    }
+    el("baseSvgContainer").innerHTML = window.RV16Svg.renderBaselineSvg(base, cfg.baseline_mode);
+
+    // 2. Pipeline Panel
+    if (pipe) {
+      const pInst = pipe.instructions || 0;
+      const pCpi = pInst ? pipe.cycle / pInst : 0;
+      const bTotalCyc = state.simData.baseline.cycles || 1;
+      const pTotalCyc = state.simData.pipeline.cycles || 1;
+      const speedup = (bTotalCyc / pTotalCyc).toFixed(2);
+
+      el("pipeCyclePill").textContent = `Cycle: ${pipe.cycle}`;
+      el("pipeInstPill").textContent = `Retired: ${pInst}`;
+      el("pipeCpiPill").textContent = `CPI: ${pInst ? pCpi.toFixed(2) : "—"}`;
+      el("speedupPill").textContent = `${speedup}× vs Base`;
+
+      const cnt = pipe.counters || {};
+      el("statStalls").textContent = `${(cnt.raw_stalls || 0) + (cnt.load_use_stalls || 0)}`;
+      el("statMulStalls").textContent = `${cnt.mul_stalls || 0}`;
+      el("statCacheStalls").textContent = `${cnt.cache_stalls || 0}`;
+      el("statMisp").textContent = `${cnt.branch_mispredicts || 0}/${cnt.branch_count || 0}`;
+      el("statHits").textContent = `${cnt.cache_read_hits || 0}/${cnt.cache_reads || 0}`;
+
+      const evs = pipe.events && pipe.events.length ? pipe.events : ["STEADY_FLOW"];
+      el("pipeEventStrip").innerHTML = evs
+        .map((ev) => {
+          let cls = "tag-idle";
+          if (ev.startsWith("FWD")) cls = "tag-fwd";
+          else if (ev.includes("STALL")) cls = "tag-stall";
+          else if (ev.includes("FLUSH") || ev.includes("REDIRECT")) cls = "tag-flush";
+          else if (ev.includes("MUL")) cls = "tag-mul";
+          else if (ev.includes("CACHE") || ev.includes("MEM_BUSY")) cls = "tag-cache";
+          else if (ev.startsWith("OUT=") || ev === "HALT") cls = "tag-out";
+          return `<span class="event-tag ${cls}">${ev}</span>`;
+        })
+        .join("");
+    }
+    el("pipeSvgContainer").innerHTML = window.RV16Svg.renderPipelineSvg(pipe, cfg);
+
+    // 3. Final architectural parity indicator
+    const finalMatch =
+      JSON.stringify(state.simData.baseline.regs) === JSON.stringify(state.simData.pipeline.regs);
+    const sb = el("syncBadge");
+    if (finalMatch) {
+      sb.textContent = "Final State Synced";
+      sb.className = "sync-badge sync-ok";
+    } else {
+      sb.textContent = "State Differs";
+      sb.className = "sync-badge sync-diff";
+    }
+
+    // 4. Inspectors & Listing
+    renderRegistersAndMemory(base, pipe, prevPipe);
+    renderBranchPredictor(pipe, cfg);
+    renderCacheAndMul(pipe, cfg);
+    highlightGanttColumn();
+    highlightListingRows(pipe);
+  }
+
+  function renderRegistersAndMemory(base, pipe, prevPipe) {
+    const pRegs = pipe ? pipe.regs : new Array(8).fill(0);
+    const prevRegs = prevPipe ? prevPipe.regs : new Array(8).fill(0);
+    const bRegs = base ? base.regs : new Array(8).fill(0);
+
+    el("regsGrid").innerHTML = pRegs
+      .map((val, i) => {
+        const sVal = val & 0x8000 ? val - 0x10000 : val;
+        const changed = val !== prevRegs[i];
+        const hex = `0x${val.toString(16).toUpperCase().padStart(4, "0")}`;
+        const bHex = `0x${bRegs[i].toString(16).toUpperCase().padStart(4, "0")}`;
+        return `
+          <div class="reg-box ${changed ? "changed" : ""}">
+            <div class="reg-head"><strong>x${i} · ${REG_ABI[i]}</strong><span>Base ${bHex}</span></div>
+            <div class="reg-val">${hex}</div>
+            <div class="reg-sub"><span>dec ${sVal}</span><span>${changed ? "DELTA" : ""}</span></div>
+          </div>`;
+      })
+      .join("");
+
+    const outLog = pipe?.out_log || [];
+    el("outPortConsole").innerHTML = outLog.length
+      ? outLog
+          .map((v, idx) => `<span class="out-chip">[#${idx}] ${v} (0x${v.toString(16).toUpperCase().padStart(4, "0")})</span>`)
+          .join("")
+      : `<span style="color:#64748b">No writes to 0xFFF yet.</span>`;
+
+    const dmem = pipe?.dmem || {};
+    const nzKeys = Object.keys(dmem).filter((k) => dmem[k] !== 0);
+    el("dmemGrid").innerHTML = nzKeys.length
+      ? nzKeys
+          .map((k) => `<div class="mem-cell"><span>${k}</span><strong>${dmem[k]}</strong> <small style="color:#64748b">(0x${dmem[k].toString(16).toUpperCase().padStart(4, "0")})</small></div>`)
+          .join("")
+      : `<span style="color:#64748b">All active DMEM words are zero (${Object.keys(dmem).length} tracked).</span>`;
+  }
+
+  function renderBranchPredictor(pipe, cfg) {
+    const cnt = pipe?.counters || {};
+    const total = cnt.branch_count || 0;
+    const misp = cnt.branch_mispredicts || 0;
+    const acc = total > 0 ? (((total - misp) / total) * 100).toFixed(1) : "100.0";
+    el("bpSummary").innerHTML = `
+      <strong>Mode:</strong> ${cfg.branch_mode.toUpperCase()} ${cfg.use_btb ? "+ 8-Entry BTB" : "(ID Redirect)"} &nbsp;|&nbsp;
+      <strong>Resolved:</strong> ${total} &nbsp;|&nbsp;
+      <strong>Mispredictions:</strong> ${misp} &nbsp;|&nbsp;
+      <strong>Accuracy:</strong> <span style="color:#047857;font-weight:700">${acc}%</span>`;
+
+    const bpTable = pipe?.bp_table || new Array(8).fill(1);
+    const btb = pipe?.btb || Array.from({ length: 8 }, () => ({ valid: false, tag: 0, target: 0 }));
+    const activeIfIdx = pipe?.stages?.IF?.valid ? pipe.stages.IF.pc & 7 : -1;
+
+    const tbody = el("bpTable").querySelector("tbody");
+    tbody.innerHTML = bpTable
+      .map((val, i) => {
+        const stateText =
+          cfg.branch_mode === "static_nt"
+            ? "Static NT"
+            : cfg.branch_mode === "one_bit"
+            ? val ? "1 (Taken)" : "0 (Not-Taken)"
+            : BP_NAMES[val] || String(val);
+        const predTaken =
+          cfg.branch_mode === "static_nt" ? false : cfg.branch_mode === "one_bit" ? val === 1 : val >= 2;
+        const b = btb[i] || { valid: false, tag: 0, target: 0 };
+        return `
+          <tr class="${i === activeIfIdx ? "row-bp-if" : ""}">
+            <td>${i} (${i.toString(2).padStart(3, "0")})</td>
+            <td>${val}</td>
+            <td>${stateText}</td>
+            <td style="color:${predTaken ? "#047857" : "#64748b"};font-weight:${predTaken ? 600 : 400}">${predTaken ? "TAKEN" : "NOT-TAKEN"}</td>
+            <td>${b.valid ? "1" : "0"}</td>
+            <td>0x${b.tag.toString(16).toUpperCase().padStart(3, "0")}</td>
+            <td>0x${b.target.toString(16).toUpperCase().padStart(3, "0")}</td>
+          </tr>`;
+      })
+      .join("");
+  }
+
+  function renderCacheAndMul(pipe, cfg) {
+    const ms = pipe?.mul_state || { active: false, step: 0, total: 16, a: 0, b: 0 };
+    const pct = ms.active ? Math.round((ms.step / ms.total) * 100) : 0;
+    const cnt = pipe?.counters || {};
+    const reads = cnt.cache_reads || 0;
+    const hits = cnt.cache_read_hits || 0;
+    const hitRate = reads ? ((hits / reads) * 100).toFixed(1) : "—";
+
+    el("mulBanner").innerHTML = `
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <span><strong>HW Shift-Add MUL:</strong> ${ms.active ? `Active (Step ${ms.step}/${ms.total} · A=${ms.a}, B=${ms.b})` : cfg.hw_mul ? "Idle (16-cyc EX unit ready)" : "Single-cycle mode"}</span>
+        <span><strong>L1 D-Cache (${cfg.use_cache ? "ENABLED" : "BYPASSED"}):</strong> Reads=${reads}, Hits=${hits} (${hitRate}%), Miss Stalls=${cnt.cache_stalls || 0}</span>
+      </div>
+      <div class="mul-progress"><div class="mul-progress-bar" style="width:${pct}%"></div></div>
+    `;
+
+    const cache = pipe?.cache || [];
+    const tbody = el("cacheTable").querySelector("tbody");
+    tbody.innerHTML = cache
+      .map((line, i) => `
+        <tr>
+          <td>${i} (0x${i.toString(16).toUpperCase()})</td>
+          <td style="color:${line.valid ? "#047857" : "#94a3b8"};font-weight:${line.valid ? 600 : 400}">${line.valid ? "VALID" : "EMPTY"}</td>
+          <td>0x${(line.tag || 0).toString(16).toUpperCase().padStart(2, "0")}</td>
+          <td>0x${(line.data || 0).toString(16).toUpperCase().padStart(4, "0")} (${line.data || 0})</td>
+        </tr>`)
+      .join("");
+  }
+
+  function renderListingTable() {
+    const tbody = el("listingTable").querySelector("tbody");
+    const listing = state.simData?.listing || [];
+    tbody.innerHTML = listing
+      .map((item) => `
+        <tr data-addr="${item.addr}">
+          <td>${item.addr_hex}</td>
+          <td>${item.hex}</td>
+          <td>${item.bin.replace(/(.{4})/g, "$1 ").trim()}</td>
+          <td>${item.fmt}</td>
+          <td>${item.asm}</td>
+        </tr>`)
+      .join("");
+  }
+
+  function highlightListingRows(pipe) {
+    const activePCs = new Set();
+    if (pipe) {
+      ["IF", "ID", "EX", "MEM", "WB"].forEach((st) => {
+        if (pipe.stages[st]?.valid && pipe.stages[st].asm !== "NOP") activePCs.add(pipe.stages[st].pc);
+      });
+    }
+    el("listingTable").querySelectorAll("tbody tr").forEach((tr) => {
+      const addr = Number(tr.dataset.addr);
+      tr.classList.toggle("row-highlight", activePCs.has(addr));
+    });
+  }
+
+  function renderGantt() {
+    const trace = state.simData?.pipeline?.trace || [];
+    const maxCols = Math.min(trace.length, 160);
+    const noteEl = el("ganttRangeNote");
+    if (noteEl) {
+      noteEl.textContent =
+        trace.length > 160
+          ? `Showing C1–C160 of ${trace.length} cycles · Scrub timeline above to inspect later cycles`
+          : "Click any cycle column to synchronize and inspect both cores";
+    }
+
+    const stageNames = ["IF", "ID", "EX", "MEM", "WB"];
+    const cellClass = (slot, st) => {
+      if (!slot.valid || slot.asm === "NOP") return "";
+      if (slot.asm.startsWith("STALL")) return "leg stall";
+      return `leg ${st.toLowerCase()}`;
+    };
+
+    let html = `<table class="gantt-table"><thead><tr><th class="row-label">Pipeline Stage</th>`;
+    for (let c = 0; c < maxCols; c++) {
+      html += `<th data-cycle="${c}" title="Jump to Cycle ${c + 1}">C${c + 1}</th>`;
+    }
+    html += `</tr></thead><tbody>`;
+    for (const st of stageNames) {
+      html += `<tr><td class="row-label"><strong>${st}</strong></td>`;
+      for (let c = 0; c < maxCols; c++) {
+        const slot = trace[c].stages[st];
+        const cls = cellClass(slot, st);
+        const label = slot.valid && slot.asm !== "NOP"
+          ? (slot.asm.startsWith("STALL") ? "STL" : slot.asm.split(" ")[0])
+          : "·";
+        html += `<td data-cycle="${c}"><span class="${cls}">${label}</span></td>`;
+      }
+      html += `</tr>`;
+    }
+    html += `</tbody></table>`;
+    const container = el("ganttContainer");
+    container.innerHTML = html;
+    container.querySelectorAll("th[data-cycle]").forEach((th) => {
+      th.addEventListener("click", () => {
+        pause();
+        state.cursor = Number(th.dataset.cycle);
+        renderFrame();
+      });
+    });
+  }
+
+  function highlightGanttColumn() {
+    const c = state.cursor;
+    el("ganttContainer").querySelectorAll("th[data-cycle]").forEach((th) => {
+      th.classList.toggle("active-col", Number(th.dataset.cycle) === c);
+    });
+    const activeTh = el("ganttContainer").querySelector(`th[data-cycle="${c}"]`);
+    if (activeTh) activeTh.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function renderBenchmarks() {
+    const benches = state.simData?.benchmarks || [];
+    const tbody = el("benchTable").querySelector("tbody");
+    tbody.innerHTML = benches
+      .map((b) => `
+        <tr>
+          <td>${b.name}</td>
+          <td class="num"><strong>${b.cycles}</strong></td>
+          <td class="num">${b.instructions}</td>
+          <td class="num" style="color:${b.cpi <= 1.35 ? "#047857" : b.cpi >= 4 ? "#b45309" : "#0369a1"};font-weight:700">${b.cpi.toFixed(3)}</td>
+          <td class="num">${b.raw_stalls + b.load_use_stalls}</td>
+          <td class="num">${b.mul_stalls}</td>
+          <td class="num">${b.cache_stalls}</td>
+          <td class="num">${b.branch_mispredicts}/${b.branch_count}</td>
+        </tr>`)
+      .join("");
+
+    // Light-theme SVG CPI Comparison Chart
+    if (!benches.length) return;
+    const maxCpi = Math.max(...benches.map((b) => b.cpi), 2);
+    const barW = 790;
+    const rowH = 22;
+    const svgH = benches.length * (rowH + 6) + 18;
+    let bars = "";
+    benches.forEach((b, idx) => {
+      const y = 8 + idx * (rowH + 6);
+      const w = Math.max(4, Math.round((b.cpi / maxCpi) * 330));
+      const color =
+        idx === 0 ? "#0284c7" : idx === 1 ? "#d97706" : b.name.includes("Cache") ? "#2563eb" : "#059669";
+      bars += `
+        <text x="6" y="${y + 14}" fill="#334155" font-size="10.5" font-family="monospace">${b.name.slice(0, 34)}</text>
+        <rect x="262" y="${y + 3}" width="${w}" height="14" rx="3" fill="${color}"/>
+        <text x="${269 + w}" y="${y + 14}" fill="#0f172a" font-size="10.5" font-family="monospace" font-weight="600">${b.cpi.toFixed(3)} CPI (${b.cycles} cyc)</text>
+      `;
+    });
+    el("benchChartArea").innerHTML = `<svg viewBox="0 0 ${barW} ${svgH}" style="width:100%;height:auto">${bars}</svg>`;
+  }
+
+  async function verifyInLogisim() {
+    const btn = el("btnVerifyHw");
+    const btnOrig = btn.innerHTML;
+    const banner = el("hwVerifyBanner");
+    btn.disabled = true;
+    btn.textContent = "Running Logisim CLI…";
+    banner.className = "hw-banner";
+    banner.innerHTML = "Executing <code>logisim-evolution.exe --tty</code> across Single-Cycle and 5-Stage Pipelined circuits…";
+
+    document.querySelector('[data-tab="bench"]').click();
+
+    try {
+      const cfg = getConfig();
+      const res = await fetch("/api/verify-logisim", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cfg),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Logisim verification error");
+      const sc = data.single_cycle;
+      const pp = data.pipelined;
+      banner.className = `hw-banner ${data.all_matched ? "pass" : "fail"}`;
+      banner.innerHTML = `
+        <strong>${data.all_matched ? "LOGISIM HARDWARE VERIFIED — 100% EXACT MATCH" : "HARDWARE MISMATCH DETECTED"}</strong> (Toplevel: <code>${data.toplevel}</code>)<br/>
+        <strong>Single-Cycle HW:</strong> Cycles=${sc.hw_cycles} (Sim=${sc.sim_cycles}), OutPort=${sc.hw_out_port}, Registers Match=${sc.matched}<br/>
+        <strong>Pipelined HW:</strong> Cycles=${pp.hw_cycles} (Sim=${pp.sim_cycles}), Stalls=${pp.hw_stalls}, Mispredicts=${pp.hw_mispredicts} (Sim=${pp.sim_mispredicts}), Cache Hits/Miss=${pp.hw_cache_hits}/${pp.hw_cache_misses}, OutPort=${pp.hw_out_port}, Registers Match=${pp.matched}
+      `;
+    } catch (err) {
+      banner.className = "hw-banner fail";
+      banner.textContent = `Verification failed: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = btnOrig;
+    }
+  }
+
+  function exportHex() {
+    if (!state.simData) return;
+    const blob = new Blob([state.simData.hex_v2_imem], { type: "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${el("presetSelect").value || "rv16_program"}_imem.hex`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function play() {
+    if (state.playing || !state.simData) return;
+    const maxIdx = Math.max(state.simData.baseline.trace.length, state.simData.pipeline.trace.length) - 1;
+    if (state.cursor >= maxIdx) state.cursor = 0;
+    state.playing = true;
+    el("btnPlay").innerHTML = PAUSE_SVG;
+    state.timer = setInterval(() => {
+      if (state.cursor >= maxIdx) {
+        pause();
+        return;
+      }
+      state.cursor += 1;
+      renderFrame();
+    }, Math.round(1000 / state.hz));
+  }
+
+  function pause() {
+    state.playing = false;
+    el("btnPlay").innerHTML = PLAY_SVG;
+    if (state.timer) {
+      clearInterval(state.timer);
+      state.timer = null;
+    }
+  }
+
+  // Event Bindings
+  el("presetSelect").addEventListener("change", () => {
+    const chosen = state.presets.find((p) => p.id === el("presetSelect").value);
+    if (chosen) {
+      el("asmEditor").value = chosen.source;
+      runSimulation();
+    }
+  });
+  el("btnAssemble").addEventListener("click", runSimulation);
+  ["cfgBaseline", "cfgFwd", "cfgBpMode", "cfgBtb", "cfgMul", "cfgCache"].forEach((id) =>
+    el(id).addEventListener("change", runSimulation)
+  );
+  el("btnReset").addEventListener("click", () => { pause(); state.cursor = 0; renderFrame(); });
+  el("btnStepBack").addEventListener("click", () => { pause(); state.cursor = Math.max(0, state.cursor - 1); renderFrame(); });
+  el("btnStepFwd").addEventListener("click", () => {
+    pause();
+    const maxIdx = Math.max(state.simData?.baseline?.trace?.length || 1, state.simData?.pipeline?.trace?.length || 1) - 1;
+    state.cursor = Math.min(maxIdx, state.cursor + 1);
+    renderFrame();
+  });
+  el("btnRunEnd").addEventListener("click", () => {
+    pause();
+    const maxIdx = Math.max(state.simData?.baseline?.trace?.length || 1, state.simData?.pipeline?.trace?.length || 1) - 1;
+    state.cursor = maxIdx;
+    renderFrame();
+  });
+  el("btnPlay").addEventListener("click", () => (state.playing ? pause() : play()));
+  el("speedRange").addEventListener("input", () => {
+    state.hz = Number(el("speedRange").value);
+    el("speedVal").textContent = `${state.hz} Hz`;
+    if (state.playing) { pause(); play(); }
+  });
+  el("cycleScrubber").addEventListener("input", () => {
+    pause();
+    state.cursor = Number(el("cycleScrubber").value);
+    renderFrame();
+  });
+  el("btnVerifyHw").addEventListener("click", verifyInLogisim);
+  el("btnExportHex").addEventListener("click", exportHex);
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      el(`tab-${btn.dataset.tab}`).classList.add("active");
+    });
+  });
+  document.querySelectorAll(".subtab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".subtab").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".ed-pane").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      el(btn.dataset.edtab === "code" ? "edCodePane" : "edDecodePane").classList.add("active");
+    });
+  });
+
+  loadPresets();
+})();
