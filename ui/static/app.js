@@ -272,7 +272,7 @@ loop:
       <strong>Mode:</strong> ${cfg.branch_mode.toUpperCase()} ${cfg.use_btb ? "+ 8-Entry BTB" : "(ID Redirect)"} &nbsp;|&nbsp;
       <strong>Resolved:</strong> ${total} &nbsp;|&nbsp;
       <strong>Mispredictions:</strong> ${misp} &nbsp;|&nbsp;
-      <strong>Accuracy:</strong> <span style="color:#047857;font-weight:700">${acc}%</span>`;
+      <strong>Accuracy:</strong> <span style="color:#007669;font-weight:700">${acc}%</span>`;
 
     const bpTable = pipe?.bp_table || new Array(8).fill(1);
     const btb = pipe?.btb || Array.from({ length: 8 }, () => ({ valid: false, tag: 0, target: 0 }));
@@ -295,7 +295,7 @@ loop:
             <td>${i} (${i.toString(2).padStart(3, "0")})</td>
             <td>${val}</td>
             <td>${stateText}</td>
-            <td style="color:${predTaken ? "#047857" : "#64748b"};font-weight:${predTaken ? 600 : 400}">${predTaken ? "TAKEN" : "NOT-TAKEN"}</td>
+            <td style="color:${predTaken ? "#007669" : "#64748b"};font-weight:${predTaken ? 600 : 400}">${predTaken ? "TAKEN" : "NOT-TAKEN"}</td>
             <td>${b.valid ? "1" : "0"}</td>
             <td>0x${b.tag.toString(16).toUpperCase().padStart(3, "0")}</td>
             <td>0x${b.target.toString(16).toUpperCase().padStart(3, "0")}</td>
@@ -326,7 +326,7 @@ loop:
       .map((line, i) => `
         <tr>
           <td>${i} (0x${i.toString(16).toUpperCase()})</td>
-          <td style="color:${line.valid ? "#047857" : "#94a3b8"};font-weight:${line.valid ? 600 : 400}">${line.valid ? "VALID" : "EMPTY"}</td>
+          <td style="color:${line.valid ? "#007669" : "#94a3b8"};font-weight:${line.valid ? 600 : 400}">${line.valid ? "VALID" : "EMPTY"}</td>
           <td>0x${(line.tag || 0).toString(16).toUpperCase().padStart(2, "0")}</td>
           <td>0x${(line.data || 0).toString(16).toUpperCase().padStart(4, "0")} (${line.data || 0})</td>
         </tr>`)
@@ -433,7 +433,7 @@ loop:
           <td>${b.name}</td>
           <td class="num"><strong>${b.cycles}</strong></td>
           <td class="num">${b.instructions}</td>
-          <td class="num" style="color:${b.cpi <= 1.35 ? "#047857" : b.cpi >= 4 ? "#b45309" : "#0369a1"};font-weight:700">${b.cpi.toFixed(3)}</td>
+          <td class="num" style="color:${b.cpi <= 1.35 ? "#007669" : b.cpi >= 4 ? "#b45309" : "#245bc5"};font-weight:700">${b.cpi.toFixed(3)}</td>
           <td class="num">${b.raw_stalls + b.load_use_stalls}</td>
           <td class="num">${b.mul_stalls}</td>
           <td class="num">${b.cache_stalls}</td>
@@ -456,7 +456,7 @@ loop:
       bars += `
         <text x="6" y="${y + 14}" fill="#334155" font-size="10.5" font-family="monospace">${b.name.slice(0, 34)}</text>
         <rect x="262" y="${y + 3}" width="${w}" height="14" rx="3" fill="${color}"/>
-        <text x="${269 + w}" y="${y + 14}" fill="#0f172a" font-size="10.5" font-family="monospace" font-weight="600">${b.cpi.toFixed(3)} CPI (${b.cycles} cyc)</text>
+        <text x="${269 + w}" y="${y + 14}" fill="#142d46" font-size="10.5" font-family="monospace" font-weight="600">${b.cpi.toFixed(3)} CPI (${b.cycles} cyc)</text>
       `;
     });
     el("benchChartArea").innerHTML = `<svg viewBox="0 0 ${barW} ${svgH}" style="width:100%;height:auto">${bars}</svg>`;
@@ -614,11 +614,11 @@ loop:
   editor.addEventListener("scroll",syncScroll);
   editor.addEventListener("input",()=>{++requestId;pause();paintCode();el("btnExportHex").disabled=true;el("hwVerifyBanner").textContent="Program edited. Verify again after assembly.";el("sourceState").textContent="Edited";el("asmError").textContent=""});
   const stages=[
-    ["IF","Fetch","#59d6ff","M4 4h22v20H4z M9 10h12M9 15h12M9 20h6"],
-    ["ID","Decode","#ad9cff","M3 6h24v7H3z M3 17h24v7H3z M8 9v1M8 20v1"],
-    ["EX","Execute","#55e4b0","M4 3l8 4v4h6V7l8-4v14l-11 10L4 17Z"],
-    ["MEM","Memory","#ffc577","M4 6h22v18H4z M4 12h22M4 18h22M11 6v18M19 6v18"],
-    ["WB","Writeback","#ff92be","M5 4v21h21M11 19 25 5M14 5h11v11"]
+    ["IF","Fetch","#245bc5","M4 4h22v20H4z M9 10h12M9 15h12M9 20h6"],
+    ["ID","Decode","#6947b5","M3 6h24v7H3z M3 17h24v7H3z M8 9v1M8 20v1"],
+    ["EX","Execute","#007669","M4 3l8 4v4h6V7l8-4v14l-11 10L4 17Z"],
+    ["MEM","Memory","#a74c06","M4 6h22v18H4z M4 12h22M4 18h22M11 6v18M19 6v18"],
+    ["WB","Writeback","#ae386c","M5 4v21h21M11 19 25 5M14 5h11v11"]
   ];
   function drawFlow(pipe){
     if(!pipe)return;

@@ -28,14 +28,14 @@ window.RV16Svg = (() => {
 
     const stageTheme = (active, accent, tint) =>
       active || allActive
-        ? { fill: tint, stroke: accent, sw: 1.8, title: accent, ink: "#0f172a", sub: "#334155" }
+        ? { fill: tint, stroke: accent, sw: 1.8, title: accent, ink: "#142d46", sub: "#334155" }
         : { fill: "#ffffff", stroke: "#cbd5e1", sw: 1.2, title: "#64748b", ink: "#475569", sub: "#94a3b8" };
 
-    const cFetch = stageTheme(isFetch, "#0369a1", "#f0f9ff");
-    const cDec = stageTheme(isDec, "#4338ca", "#eef2ff");
-    const cExec = stageTheme(isExec, st === "EXEC_MUL" ? "#7e22ce" : "#047857", st === "EXEC_MUL" ? "#faf5ff" : "#ecfdf5");
-    const cMem = stageTheme(isMem, "#0e7490", "#ecfeff");
-    const cWb = stageTheme(isWb, "#6d28d9", "#f5f3ff");
+    const cFetch = stageTheme(isFetch, "#245bc5", "#eef4ff");
+    const cDec = stageTheme(isDec, "#6947b5", "#f4efff");
+    const cExec = stageTheme(isExec, st === "EXEC_MUL" ? "#7e22ce" : "#007669", st === "EXEC_MUL" ? "#faf5ff" : "#e6f7f2");
+    const cMem = stageTheme(isMem, "#a74c06", "#fff3e6");
+    const cWb = stageTheme(isWb, "#ae386c", "#fff0f6");
 
     const busColor = (on) => (on ? "#b45309" : "#cbd5e1");
     const busMark = (on) => (on ? "url(#arrBaseOn)" : "url(#arrBaseOff)");
@@ -56,11 +56,11 @@ window.RV16Svg = (() => {
         <rect width="640" height="230" fill="url(#gridBase)" rx="6"/>
 
         <!-- Control FSM Banner -->
-        <rect x="145" y="14" width="350" height="40" rx="6" fill="#ffffff" stroke="${frame?.halted ? "#047857" : "#d97706"}" stroke-width="1.5"/>
+        <rect x="145" y="14" width="350" height="40" rx="6" fill="#ffffff" stroke="${frame?.halted ? "#007669" : "#d97706"}" stroke-width="1.5"/>
         <text x="320" y="30" text-anchor="middle" fill="#475569" font-size="10" font-weight="700" letter-spacing="0.4">
           ${mode === "singlecycle" ? "COMBINATIONAL CONTROL (1.0 CPI)" : `MICROPROGRAM FSM · ${esc(st)}`}
         </text>
-        <text x="320" y="46" text-anchor="middle" fill="#0f172a" font-size="11" font-family="monospace" font-weight="700">
+        <text x="320" y="46" text-anchor="middle" fill="#142d46" font-size="11" font-family="monospace" font-weight="700">
           ${esc(asm)} @ ${pc}
         </text>
 
@@ -111,8 +111,8 @@ window.RV16Svg = (() => {
         </g>
 
         <!-- Writeback Feedback Bus -->
-        <path d="M578,172 L578,202 L199,202 L199,175" fill="none" stroke="${allActive || isWb ? "#6d28d9" : "#cbd5e1"}" stroke-width="1.6" stroke-dasharray="4 3"/>
-        <text x="389" y="216" text-anchor="middle" fill="${allActive || isWb ? "#6d28d9" : "#94a3b8"}" font-size="9.5" font-weight="600">Writeback Feedback → Register File</text>
+        <path d="M578,172 L578,202 L199,202 L199,175" fill="none" stroke="${allActive || isWb ? "#ae386c" : "#cbd5e1"}" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <text x="389" y="216" text-anchor="middle" fill="${allActive || isWb ? "#ae386c" : "#94a3b8"}" font-size="9.5" font-weight="600">Writeback Feedback → Register File</text>
       </svg>
     `;
   }
@@ -145,14 +145,14 @@ window.RV16Svg = (() => {
       if (!slot.valid || slot.asm === "NOP") {
         return { fill: "#ffffff", stroke: "#cbd5e1", sw: 1.2, ink: "#94a3b8", sub: "#94a3b8" };
       }
-      return { fill: tint, stroke: accent, sw: 1.8, ink: "#0f172a", sub: "#475569" };
+      return { fill: tint, stroke: accent, sw: 1.8, ink: "#142d46", sub: "#475569" };
     };
 
-    const sIF = stageTheme(stages.IF, "#0369a1", "#f0f9ff");
-    const sID = stageTheme(stages.ID, "#4338ca", "#eef2ff", isLoadUse);
-    const sEX = stageTheme(stages.EX, isMulBusy ? "#7e22ce" : "#047857", isMulBusy ? "#faf5ff" : "#ecfdf5");
-    const sMEM = stageTheme(stages.MEM, isMemBusy ? "#1d4ed8" : "#0e7490", isMemBusy ? "#eff6ff" : "#ecfeff");
-    const sWB = stageTheme(stages.WB, "#6d28d9", "#f5f3ff");
+    const sIF = stageTheme(stages.IF, "#245bc5", "#eef4ff");
+    const sID = stageTheme(stages.ID, "#6947b5", "#f4efff", isLoadUse);
+    const sEX = stageTheme(stages.EX, isMulBusy ? "#7e22ce" : "#007669", isMulBusy ? "#faf5ff" : "#e6f7f2");
+    const sMEM = stageTheme(stages.MEM, isMemBusy ? "#1d4ed8" : "#a74c06", isMemBusy ? "#eff6ff" : "#fff3e6");
+    const sWB = stageTheme(stages.WB, "#ae386c", "#fff0f6");
 
     const bpText =
       cfg.branch_mode === "static_nt"
@@ -168,7 +168,7 @@ window.RV16Svg = (() => {
             <circle cx="1.5" cy="1.5" r="0.8" fill="#e2e8f0"/>
           </pattern>
           <marker id="arrG" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-            <path d="M0,0 L6,3 L0,6 Z" fill="#047857"/>
+            <path d="M0,0 L6,3 L0,6 Z" fill="#007669"/>
           </marker>
           <marker id="arrR" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
             <path d="M0,0 L6,3 L0,6 Z" fill="#be123c"/>
@@ -180,21 +180,21 @@ window.RV16Svg = (() => {
         <rect width="880" height="264" fill="url(#gridPipe)" rx="6"/>
 
         <!-- Control Units Row -->
-        <rect x="18" y="10" width="218" height="36" rx="5" fill="${isIdRedir || hasEvent("BTB_0CYC") ? "#f0f9ff" : "#ffffff"}" stroke="${isIdRedir || hasEvent("BTB_0CYC") ? "#0369a1" : "#cbd5e1"}" stroke-width="1.3"/>
-        <text x="127" y="25" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">Predictor (${esc(bpText)})</text>
+        <rect x="18" y="10" width="218" height="36" rx="5" fill="${isIdRedir || hasEvent("BTB_0CYC") ? "#eef4ff" : "#ffffff"}" stroke="${isIdRedir || hasEvent("BTB_0CYC") ? "#245bc5" : "#cbd5e1"}" stroke-width="1.3"/>
+        <text x="127" y="25" text-anchor="middle" fill="#142d46" font-size="10" font-weight="700">Predictor (${esc(bpText)})</text>
         <text x="127" y="38" text-anchor="middle" fill="#64748b" font-size="9">8 entries indexed by PC[2:0]</text>
 
         <rect x="260" y="10" width="224" height="36" rx="5" fill="${isLoadUse ? "#fffbeb" : "#ffffff"}" stroke="${isLoadUse ? "#d97706" : "#cbd5e1"}" stroke-width="1.3"/>
-        <text x="372" y="25" text-anchor="middle" fill="${isLoadUse ? "#92400e" : "#0f172a"}" font-size="10" font-weight="700">Hazard &amp; Stall Unit</text>
+        <text x="372" y="25" text-anchor="middle" fill="${isLoadUse ? "#92400e" : "#142d46"}" font-size="10" font-weight="700">Hazard &amp; Stall Unit</text>
         <text x="372" y="38" text-anchor="middle" fill="#64748b" font-size="9">${isLoadUse ? "STALL PC & IF/ID → Bubble" : cfg.forwarding ? "Load-Use + LW→SW Check" : "No-Fwd RAW Stall Mode"}</text>
 
-        <rect x="508" y="10" width="224" height="36" rx="5" fill="${fwdEx || fwdWb ? "#ecfdf5" : "#ffffff"}" stroke="${fwdEx || fwdWb ? "#047857" : "#cbd5e1"}" stroke-width="1.3"/>
-        <text x="620" y="25" text-anchor="middle" fill="${fwdEx || fwdWb ? "#065f46" : "#0f172a"}" font-size="10" font-weight="700">Forwarding Unit (${cfg.forwarding ? "ON" : "OFF"})</text>
+        <rect x="508" y="10" width="224" height="36" rx="5" fill="${fwdEx || fwdWb ? "#e6f7f2" : "#ffffff"}" stroke="${fwdEx || fwdWb ? "#007669" : "#cbd5e1"}" stroke-width="1.3"/>
+        <text x="620" y="25" text-anchor="middle" fill="${fwdEx || fwdWb ? "#065f46" : "#142d46"}" font-size="10" font-weight="700">Forwarding Unit (${cfg.forwarding ? "ON" : "OFF"})</text>
         <text x="620" y="38" text-anchor="middle" fill="#475569" font-size="9" font-family="monospace">FwdA: ${esc(frame?.fwd_a || "REG")} · FwdB: ${esc(frame?.fwd_b || "REG")}</text>
 
         <!-- Stage 1: IF -->
         <rect x="16" y="84" width="136" height="98" rx="7" fill="${sIF.fill}" stroke="${sIF.stroke}" stroke-width="${sIF.sw}"/>
-        <text x="84" y="103" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="700">IF · Fetch</text>
+        <text x="84" y="103" text-anchor="middle" fill="#245bc5" font-size="11" font-weight="700">IF · Fetch</text>
         <text x="84" y="125" text-anchor="middle" fill="${sIF.ink}" font-size="11" font-family="monospace" font-weight="600">${esc(shortAsm(stages.IF.asm, 15))}</text>
         <text x="84" y="144" text-anchor="middle" fill="${sIF.sub}" font-size="9.5" font-family="monospace">PC: ${hex3(stages.IF.pc)}</text>
         <text x="84" y="166" text-anchor="middle" fill="#64748b" font-size="9">IMEM 4K×16</text>
@@ -205,7 +205,7 @@ window.RV16Svg = (() => {
 
         <!-- Stage 2: ID -->
         <rect x="184" y="84" width="136" height="98" rx="7" fill="${sID.fill}" stroke="${sID.stroke}" stroke-width="${sID.sw}"/>
-        <text x="252" y="103" text-anchor="middle" fill="#4338ca" font-size="11" font-weight="700">ID · Decode</text>
+        <text x="252" y="103" text-anchor="middle" fill="#6947b5" font-size="11" font-weight="700">ID · Decode</text>
         <text x="252" y="125" text-anchor="middle" fill="${sID.ink}" font-size="11" font-family="monospace" font-weight="600">${esc(shortAsm(stages.ID.asm, 15))}</text>
         <text x="252" y="144" text-anchor="middle" fill="${sID.sub}" font-size="9.5">8×16 RegFile</text>
         <text x="252" y="166" text-anchor="middle" fill="#64748b" font-size="9">Imm6 / Target</text>
@@ -216,7 +216,7 @@ window.RV16Svg = (() => {
 
         <!-- Stage 3: EX -->
         <rect x="352" y="84" width="144" height="98" rx="7" fill="${sEX.fill}" stroke="${sEX.stroke}" stroke-width="${sEX.sw}"/>
-        <text x="424" y="103" text-anchor="middle" fill="${isMulBusy ? "#7e22ce" : "#047857"}" font-size="11" font-weight="700">EX · ${isMulBusy ? "MUL Unit" : "Execute"}</text>
+        <text x="424" y="103" text-anchor="middle" fill="${isMulBusy ? "#7e22ce" : "#007669"}" font-size="11" font-weight="700">EX · ${isMulBusy ? "MUL Unit" : "Execute"}</text>
         <text x="424" y="125" text-anchor="middle" fill="${sEX.ink}" font-size="11" font-family="monospace" font-weight="600">${esc(shortAsm(stages.EX.asm, 16))}</text>
         <text x="424" y="144" text-anchor="middle" fill="${isMulBusy ? "#7e22ce" : sEX.sub}" font-size="9.5" font-weight="${isMulBusy ? "700" : "400"}">
           ${frame?.mul_state?.active ? `MUL step ${frame.mul_state.step}/${frame.mul_state.total}` : "ALU + Branch"}
@@ -229,9 +229,9 @@ window.RV16Svg = (() => {
 
         <!-- Stage 4: MEM -->
         <rect x="528" y="84" width="144" height="98" rx="7" fill="${sMEM.fill}" stroke="${sMEM.stroke}" stroke-width="${sMEM.sw}"/>
-        <text x="600" y="103" text-anchor="middle" fill="${isMemBusy ? "#1d4ed8" : "#0e7490"}" font-size="11" font-weight="700">MEM · ${cfg.use_cache ? "L1 Cache" : "RAM"}</text>
+        <text x="600" y="103" text-anchor="middle" fill="${isMemBusy ? "#1d4ed8" : "#a74c06"}" font-size="11" font-weight="700">MEM · ${cfg.use_cache ? "L1 Cache" : "RAM"}</text>
         <text x="600" y="125" text-anchor="middle" fill="${sMEM.ink}" font-size="11" font-family="monospace" font-weight="600">${esc(shortAsm(stages.MEM.asm, 16))}</text>
-        <text x="600" y="144" text-anchor="middle" fill="${isCacheMiss || isMemBusy ? "#1d4ed8" : isCacheHit ? "#047857" : sMEM.sub}" font-size="9.5" font-weight="${isCacheHit || isMemBusy ? "700" : "400"}">
+        <text x="600" y="144" text-anchor="middle" fill="${isCacheMiss || isMemBusy ? "#1d4ed8" : isCacheHit ? "#007669" : sMEM.sub}" font-size="9.5" font-weight="${isCacheHit || isMemBusy ? "700" : "400"}">
           ${isMemBusy ? "MISS STALL (4-cyc)" : isCacheHit ? "L1 CACHE HIT" : "DMEM + 0xFFF"}
         </text>
         <text x="600" y="166" text-anchor="middle" fill="#64748b" font-size="9">${cfg.use_cache ? "16-line Write-Thru" : "1-cycle Access"}</text>
@@ -242,17 +242,17 @@ window.RV16Svg = (() => {
 
         <!-- Stage 5: WB -->
         <rect x="704" y="84" width="160" height="98" rx="7" fill="${sWB.fill}" stroke="${sWB.stroke}" stroke-width="${sWB.sw}"/>
-        <text x="784" y="103" text-anchor="middle" fill="#6d28d9" font-size="11" font-weight="700">WB · Writeback</text>
+        <text x="784" y="103" text-anchor="middle" fill="#ae386c" font-size="11" font-weight="700">WB · Writeback</text>
         <text x="784" y="125" text-anchor="middle" fill="${sWB.ink}" font-size="11" font-family="monospace" font-weight="600">${esc(shortAsm(stages.WB.asm, 16))}</text>
         <text x="784" y="144" text-anchor="middle" fill="${sWB.sub}" font-size="9.5">Half-Cycle RF Write</text>
         <text x="784" y="166" text-anchor="middle" fill="#64748b" font-size="9">${stages.WB.valid && stages.WB.asm !== "NOP" ? "Retired" : "Bubble"}</text>
 
         <!-- Forwarding Paths (Bottom Green Buses) -->
-        <path d="M512,190 L512,216 L434,216 L434,185" fill="none" stroke="${fwdEx ? "#047857" : "#cbd5e1"}" stroke-width="${fwdEx ? 2.4 : 1.3}" marker-end="${fwdEx ? "url(#arrG)" : ""}"/>
-        <text x="473" y="228" text-anchor="middle" fill="${fwdEx ? "#047857" : "#94a3b8"}" font-size="9" font-weight="700">EX/MEM → EX Fwd</text>
+        <path d="M512,190 L512,216 L434,216 L434,185" fill="none" stroke="${fwdEx ? "#007669" : "#cbd5e1"}" stroke-width="${fwdEx ? 2.4 : 1.3}" marker-end="${fwdEx ? "url(#arrG)" : ""}"/>
+        <text x="473" y="228" text-anchor="middle" fill="${fwdEx ? "#007669" : "#94a3b8"}" font-size="9" font-weight="700">EX/MEM → EX Fwd</text>
 
-        <path d="M688,190 L688,242 L406,242 L406,185" fill="none" stroke="${fwdWb ? "#047857" : "#cbd5e1"}" stroke-width="${fwdWb ? 2.4 : 1.3}" marker-end="${fwdWb ? "url(#arrG)" : ""}"/>
-        <text x="550" y="255" text-anchor="middle" fill="${fwdWb ? "#047857" : "#94a3b8"}" font-size="9" font-weight="700">MEM/WB → EX Fwd</text>
+        <path d="M688,190 L688,242 L406,242 L406,185" fill="none" stroke="${fwdWb ? "#007669" : "#cbd5e1"}" stroke-width="${fwdWb ? 2.4 : 1.3}" marker-end="${fwdWb ? "url(#arrG)" : ""}"/>
+        <text x="550" y="255" text-anchor="middle" fill="${fwdWb ? "#007669" : "#94a3b8"}" font-size="9" font-weight="700">MEM/WB → EX Fwd</text>
 
         <!-- Misprediction Flush Arc -->
         <path d="M424,84 L424,60 L168,60 L168,73" fill="none" stroke="${isFlush ? "#be123c" : "#cbd5e1"}" stroke-width="${isFlush ? 2.2 : 1.1}" stroke-dasharray="4 3" marker-end="${isFlush ? "url(#arrR)" : ""}"/>
