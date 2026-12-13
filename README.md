@@ -2,11 +2,13 @@
 
 [Report PDF](submission/RV16-Report.pdf)  /  [PowerPoint](submission/RV16-Pipe.pptx)  /  [Shared assembly](demo/common.asm)
 
+[Viva and rehearsal guide](submission/Viva.md) / [Slide PDF](submission/Slides.pdf)
+
 ## Live demonstration
 
-1. **CPU Sim 4.0.11**. Open [RV16.cpu](demo/RV16.cpu), open [common.a](demo/common.a), reset, assemble, load and run. The console prints 24 after loading DMEM word 20 into x2. The machine implements the operand combinations in this loop only. The older circuits/rv16_cpusim.cpu is an incomplete prototype. The Python multi-cycle model is separate.
-2. **Windows console alternative**. Set CPUSIM_JAR to the full path of the extracted CPU Sim jar and JAVA8_EXE to Java 8 with JavaFX. Run demo/CPU-Sim.cmd. On the preparation computer it also checks the local temporary runtime folder. Keep the extracted distribution together with its library jars.
-3. **Logisim-evolution 5.0.0**. Open circuits/rv16_pipelined.circ and select main. Enter the core instance, reset, then load demo/imem.hex into IMEM and demo/dmem.hex into DMEM. Enable ticks until halt. Inspect x1 = 0, x2 = x5 = 0x0018, DMEM[0x014] = 0x0018 and Cycles = 26. OutPort stays zero because the store targets RAM.
+1. **Open the live circuit** in Logisim-evolution 5.0.0 using [demo/Live.circ](demo/Live.circ). The ROM already contains the shared loop. Start ticks with Ctrl+K. At halt, check x1 = 0, x2 = x5 = 0x0018, DMEM word 20 = 24 and Cycles = 26. OutPort stays at zero because this store targets RAM. Reset before replay.
+2. **Run CPU Sim 4.0.11** with [RV16.cpu](demo/RV16.cpu) and [common.a](demo/common.a). Reset, assemble, load and run. A load into x2 prints the value from word 20. The expected result is 24. On Windows use demo/Open-CPU-Sim.cmd for the editor or demo/CPU-Sim.cmd for the console. On another PC set JAVA8_EXE to Java 8 with JavaFX and CPUSIM_JAR to the extracted CPU Sim jar. The local runtime stays off GitHub.
+3. **Run the nine benchmarks** using the .a files in [demo/cpusim](demo/cpusim). If a matching .cpu exists, open it for the correct initial RAM data. Otherwise open circuits/rv16_cpusim.cpu. CPU Sim implements all 16 primary opcodes. Use python -m rv16.cpusim_gen to regenerate the files. With the two environment variables set, python tests/check_cpusim.py checks output events and all registers against the single-cycle model. See [results](demo/cpu-results.txt). The Python multi-cycle model is independent.
 4. **Change the loop**. From reset, change the first CPU Sim operand from 516 to 517 and the first ROM word from 2204 to 2205. The extra pass raises the result to 30. Restore the original images afterwards.
 5. **Full RV16 tests in Logisim**. Reset and load each matching pair from circuits/build. T1 produces 33 in 17 cycles, T3 produces 138 in 61 cycles and T6 produces 24 in 127 cycles on main. Raw demo/*.txt traces list PC, cycles, stalls, mispredictions, hits, misses, port and x1 through x7 in binary.
 
@@ -46,7 +48,7 @@ RV16-Pipe/
 ├── circuits/
 │   ├── rv16_single_cycle.circ   # Single-Cycle Logisim v5.0.0 hardware (814 primitives)
 │   ├── rv16_pipelined.circ      # 5-Stage Pipelined Logisim v5.0.0 hardware (Config A–E, 3,812 primitives)
-│   ├── rv16_cpusim.cpu          # Early XML prototype. Use demo/RV16.cpu for execution
+│   ├── rv16_cpusim.cpu          # CPU Sim 4 machine for the full instruction set
 │   └── build/*.hex              # Pre-assembled IMEM/DMEM Logisim v2.0 raw hex images
 ├── ui/
 │   ├── launch_ui.py        # Uvicorn launcher (http://127.0.0.1:8765)

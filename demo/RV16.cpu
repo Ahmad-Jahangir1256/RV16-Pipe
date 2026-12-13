@@ -75,80 +75,777 @@
 <!ATTLIST RAMWindowInfo ram IDREF #REQUIRED cellSize CDATA "1" top CDATA "50" left CDATA "50" width CDATA "450" height CDATA "450" contentsbase (Decimal|Binary|Hexadecimal|Ascii|UnsignedDec|Unicode) "Decimal" addressbase (Decimal|Binary|Hexadecimal) "Decimal">
 ]>
 
-<Machine name="RV16 Demo">
-<Field name="op" id="op" type="required" numBits="4" relativity="absolute" signed="false" defaultValue="0"/>
-<Field name="operand" id="operand" type="required" numBits="12" relativity="absolute" signed="false" defaultValue="0"/>
-<Register name="pc" id="pc" width="12" initialValue="0" readOnly="false"/>
-<Register name="ir" id="ir" width="16" initialValue="0" readOnly="false"/>
-<Register name="x2" id="x2" width="16" initialValue="0" readOnly="false"/>
-<Register name="x1" id="x1" width="16" initialValue="0" readOnly="false"/>
-<Register name="x5" id="x5" width="16" initialValue="0" readOnly="false"/>
-<Register name="imm" id="imm" width="16" initialValue="0" readOnly="false"/>
-<Register name="offset" id="offset" width="12" initialValue="0" readOnly="false"/>
-<Register name="mar" id="mar" width="12" initialValue="0" readOnly="false"/>
-<Register name="mdr" id="mdr" width="16" initialValue="0" readOnly="false"/>
-<Register name="status" id="status" width="1" initialValue="0" readOnly="false"/>
-<ConditionBit name="stopbit" id="stopbit" bit="0" register="status" halt="true"/>
-<RAM name="IMEM" id="IMEM" length="4096" cellSize="16"/>
-<RAM name="DMEM" id="DMEM" length="4096" cellSize="16"/>
-<Set name="clear" id="clear" register="imm" start="0" numBits="16" value="0"/>
-<Set name="extend" id="extend" register="imm" start="0" numBits="10" value="1023"/>
-<Set name="back" id="back" register="offset" start="0" numBits="6" value="63"/>
-<Set name="resetAddr" id="resetAddr" register="mar" start="0" numBits="12" value="0"/>
-<Test name="positive" id="positive" register="ir" start="10" numBits="1" comparison="EQ" value="0" omission="1"/>
-<Test name="other" id="other" register="ir" start="4" numBits="3" comparison="NE" value="1" omission="1"/>
-<Test name="skip" id="skip" register="ir" start="4" numBits="3" comparison="NE" value="5" omission="1"/>
-<Test name="done" id="done" register="x1" start="0" numBits="16" comparison="EQ" value="0" omission="1"/>
-<Increment name="advance" id="advance" register="pc" delta="1"/>
-<Arithmetic name="count" id="count" type="ADD" source1="x1" source2="imm" destination="x1"/>
-<Arithmetic name="sum" id="sum" type="ADD" source1="x5" source2="imm" destination="x5"/>
-<Arithmetic name="branch" id="branch" type="ADD" source1="pc" source2="offset" destination="pc"/>
-<TransferRtoR name="readback" id="readback" source="mdr" srcStartBit="0" dest="x2" destStartBit="0" numBits="16"/>
-<TransferRtoR name="low" id="low" source="ir" srcStartBit="10" dest="imm" destStartBit="10" numBits="6"/>
-<TransferRtoR name="disp" id="disp" source="ir" srcStartBit="10" dest="offset" destStartBit="6" numBits="6"/>
-<TransferRtoR name="addr" id="addr" source="ir" srcStartBit="10" dest="mar" destStartBit="6" numBits="6"/>
-<TransferRtoR name="data" id="data" source="x5" srcStartBit="0" dest="mdr" destStartBit="0" numBits="16"/>
-<Decode name="dispatch" id="dispatch" ir="ir"/>
-<SetCondBit name="stop" id="stop" bit="stopbit" value="1"/>
-<IO name="print" id="print" direction="output" type="integer" buffer="mdr" connection="[Console]"/>
-<MemoryAccess name="fetch" id="fetch" direction="read" memory="IMEM" data="ir" address="pc"/>
-<MemoryAccess name="store" id="store" direction="write" memory="DMEM" data="mdr" address="mar"/>
-<MemoryAccess name="check" id="check" direction="read" memory="DMEM" data="mdr" address="mar"/>
-<End id="end"/>
-<FetchSequence><Microinstruction microRef="fetch"/>
-<Microinstruction microRef="advance"/>
-<Microinstruction microRef="dispatch"/>
-</FetchSequence>
-<MachineInstruction name="ADDI" opcode="2" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699"><Microinstruction microRef="clear"/>
-<Microinstruction microRef="positive"/>
-<Microinstruction microRef="extend"/>
-<Microinstruction microRef="low"/>
-<Microinstruction microRef="other"/>
-<Microinstruction microRef="count"/>
-<Microinstruction microRef="skip"/>
-<Microinstruction microRef="sum"/>
-<Microinstruction microRef="end"/>
-</MachineInstruction>
-<MachineInstruction name="SW" opcode="7" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699"><Microinstruction microRef="resetAddr"/>
-<Microinstruction microRef="addr"/>
-<Microinstruction microRef="data"/>
-<Microinstruction microRef="store"/>
-<Microinstruction microRef="end"/>
-</MachineInstruction>
-<MachineInstruction name="LW" opcode="6" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699"><Microinstruction microRef="resetAddr"/>
-<Microinstruction microRef="addr"/>
-<Microinstruction microRef="check"/>
-<Microinstruction microRef="readback"/>
-<Microinstruction microRef="print"/>
-<Microinstruction microRef="end"/>
-</MachineInstruction>
-<MachineInstruction name="BNE" opcode="9" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699"><Microinstruction microRef="back"/>
-<Microinstruction microRef="disp"/>
-<Microinstruction microRef="done"/>
-<Microinstruction microRef="branch"/>
-<Microinstruction microRef="end"/>
-</MachineInstruction>
-<MachineInstruction name="HALT" opcode="f" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699"><Microinstruction microRef="stop"/>
-<Microinstruction microRef="end"/>
-</MachineInstruction>
-<LoadingInfo ram="IMEM" startingAddress="0"/><IndexingInfo indexFromRight="false"/><ProgramCounterInfo programCounter="pc"/></Machine>
+<Machine name="RV16">
+  <Field name="op" id="op" type="required" numBits="4" relativity="absolute" signed="false" defaultValue="0" />
+  <Field name="operand" id="operand" type="required" numBits="12" relativity="absolute" signed="false" defaultValue="0" />
+  <Register name="pc" id="pc" width="12" initialValue="0" readOnly="false" />
+  <Register name="ir" id="ir" width="16" initialValue="0" readOnly="false" />
+  <Register name="x0" id="x0" width="16" initialValue="0" readOnly="false" />
+  <Register name="x1" id="x1" width="16" initialValue="0" readOnly="false" />
+  <Register name="x2" id="x2" width="16" initialValue="0" readOnly="false" />
+  <Register name="x3" id="x3" width="16" initialValue="0" readOnly="false" />
+  <Register name="x4" id="x4" width="16" initialValue="0" readOnly="false" />
+  <Register name="x5" id="x5" width="16" initialValue="0" readOnly="false" />
+  <Register name="x6" id="x6" width="16" initialValue="0" readOnly="false" />
+  <Register name="x7" id="x7" width="16" initialValue="0" readOnly="false" />
+  <Register name="left" id="left" width="16" initialValue="0" readOnly="false" />
+  <Register name="right" id="right" width="16" initialValue="0" readOnly="false" />
+  <Register name="result" id="result" width="16" initialValue="0" readOnly="false" />
+  <Register name="imm" id="imm" width="16" initialValue="0" readOnly="false" />
+  <Register name="offset" id="offset" width="12" initialValue="0" readOnly="false" />
+  <Register name="mar" id="mar" width="12" initialValue="0" readOnly="false" />
+  <Register name="mdr" id="mdr" width="16" initialValue="0" readOnly="false" />
+  <Register name="status" id="status" width="1" initialValue="0" readOnly="false" />
+  <Register name="initialized" id="initialized" width="1" initialValue="0" readOnly="false" />
+  <Register name="wideA" id="wideA" width="17" initialValue="0" readOnly="false" />
+  <Register name="wideB" id="wideB" width="17" initialValue="0" readOnly="false" />
+  <Register name="diff" id="diff" width="17" initialValue="0" readOnly="false" />
+  <ConditionBit name="stopbit" id="stopbit" bit="0" register="status" halt="true" />
+  <RAM name="IMEM" id="IMEM" length="4096" cellSize="16" />
+  <RAM name="DMEM" id="DMEM" length="4096" cellSize="16" />
+  <Set name="u47 Set imm 0 16 0" id="u47" register="imm" start="0" numBits="16" value="0" />
+  <Set name="u48 Set imm 0 16 -1" id="u48" register="imm" start="0" numBits="16" value="-1" />
+  <Set name="u51 Set wideA 0 17 0" id="u51" register="wideA" start="0" numBits="17" value="0" />
+  <Set name="u52 Set wideA 0 17 -1" id="u52" register="wideA" start="0" numBits="17" value="-1" />
+  <Set name="u55 Set wideB 0 17 0" id="u55" register="wideB" start="0" numBits="17" value="0" />
+  <Set name="u56 Set wideB 0 17 -1" id="u56" register="wideB" start="0" numBits="17" value="-1" />
+  <Set name="u60 Set result 0 16 0" id="u60" register="result" start="0" numBits="16" value="0" />
+  <Test name="u1 Test ir 7 3 NE 0 1" id="u1" register="ir" start="7" numBits="3" comparison="NE" value="0" omission="1" />
+  <Test name="u3 Test ir 7 3 NE 1 1" id="u3" register="ir" start="7" numBits="3" comparison="NE" value="1" omission="1" />
+  <Test name="u5 Test ir 7 3 NE 2 1" id="u5" register="ir" start="7" numBits="3" comparison="NE" value="2" omission="1" />
+  <Test name="u7 Test ir 7 3 NE 3 1" id="u7" register="ir" start="7" numBits="3" comparison="NE" value="3" omission="1" />
+  <Test name="u9 Test ir 7 3 NE -4 1" id="u9" register="ir" start="7" numBits="3" comparison="NE" value="-4" omission="1" />
+  <Test name="u11 Test ir 7 3 NE -3 1" id="u11" register="ir" start="7" numBits="3" comparison="NE" value="-3" omission="1" />
+  <Test name="u13 Test ir 7 3 NE -2 1" id="u13" register="ir" start="7" numBits="3" comparison="NE" value="-2" omission="1" />
+  <Test name="u15 Test ir 7 3 NE -1 1" id="u15" register="ir" start="7" numBits="3" comparison="NE" value="-1" omission="1" />
+  <Test name="u17 Test ir 10 3 NE 0 1" id="u17" register="ir" start="10" numBits="3" comparison="NE" value="0" omission="1" />
+  <Test name="u19 Test ir 10 3 NE 1 1" id="u19" register="ir" start="10" numBits="3" comparison="NE" value="1" omission="1" />
+  <Test name="u21 Test ir 10 3 NE 2 1" id="u21" register="ir" start="10" numBits="3" comparison="NE" value="2" omission="1" />
+  <Test name="u23 Test ir 10 3 NE 3 1" id="u23" register="ir" start="10" numBits="3" comparison="NE" value="3" omission="1" />
+  <Test name="u25 Test ir 10 3 NE -4 1" id="u25" register="ir" start="10" numBits="3" comparison="NE" value="-4" omission="1" />
+  <Test name="u27 Test ir 10 3 NE -3 1" id="u27" register="ir" start="10" numBits="3" comparison="NE" value="-3" omission="1" />
+  <Test name="u29 Test ir 10 3 NE -2 1" id="u29" register="ir" start="10" numBits="3" comparison="NE" value="-2" omission="1" />
+  <Test name="u31 Test ir 10 3 NE -1 1" id="u31" register="ir" start="10" numBits="3" comparison="NE" value="-1" omission="1" />
+  <Test name="u32 Test ir 4 3 NE 0 1" id="u32" register="ir" start="4" numBits="3" comparison="NE" value="0" omission="1" />
+  <Test name="u33 Test ir 4 3 NE 1 1" id="u33" register="ir" start="4" numBits="3" comparison="NE" value="1" omission="1" />
+  <Test name="u34 Test ir 4 3 NE 2 1" id="u34" register="ir" start="4" numBits="3" comparison="NE" value="2" omission="1" />
+  <Test name="u35 Test ir 4 3 NE 3 1" id="u35" register="ir" start="4" numBits="3" comparison="NE" value="3" omission="1" />
+  <Test name="u36 Test ir 4 3 NE -4 1" id="u36" register="ir" start="4" numBits="3" comparison="NE" value="-4" omission="1" />
+  <Test name="u37 Test ir 4 3 NE -3 1" id="u37" register="ir" start="4" numBits="3" comparison="NE" value="-3" omission="1" />
+  <Test name="u38 Test ir 4 3 NE -2 1" id="u38" register="ir" start="4" numBits="3" comparison="NE" value="-2" omission="1" />
+  <Test name="u39 Test ir 4 3 NE -1 1" id="u39" register="ir" start="4" numBits="3" comparison="NE" value="-1" omission="1" />
+  <Test name="u49 Test ir 10 1 NE -1 1" id="u49" register="ir" start="10" numBits="1" comparison="NE" value="-1" omission="1" />
+  <Test name="u53 Test left 0 1 NE -1 1" id="u53" register="left" start="0" numBits="1" comparison="NE" value="-1" omission="1" />
+  <Test name="u57 Test right 0 1 NE -1 1" id="u57" register="right" start="0" numBits="1" comparison="NE" value="-1" omission="1" />
+  <Test name="u69 Test right 15 1 NE -1 1" id="u69" register="right" start="15" numBits="1" comparison="NE" value="-1" omission="1" />
+  <Test name="u71 Test right 14 1 NE -1 1" id="u71" register="right" start="14" numBits="1" comparison="NE" value="-1" omission="1" />
+  <Test name="u73 Test right 13 1 NE -1 1" id="u73" register="right" start="13" numBits="1" comparison="NE" value="-1" omission="1" />
+  <Test name="u75 Test right 12 1 NE -1 1" id="u75" register="right" start="12" numBits="1" comparison="NE" value="-1" omission="1" />
+  <Test name="u80 Test ir 13 3 NE 0 1" id="u80" register="ir" start="13" numBits="3" comparison="NE" value="0" omission="1" />
+  <Test name="u81 Test ir 13 3 NE 1 1" id="u81" register="ir" start="13" numBits="3" comparison="NE" value="1" omission="1" />
+  <Test name="u82 Test ir 13 3 NE 2 1" id="u82" register="ir" start="13" numBits="3" comparison="NE" value="2" omission="1" />
+  <Test name="u83 Test ir 13 3 NE 3 1" id="u83" register="ir" start="13" numBits="3" comparison="NE" value="3" omission="1" />
+  <Test name="u84 Test ir 13 3 NE -4 1" id="u84" register="ir" start="13" numBits="3" comparison="NE" value="-4" omission="1" />
+  <Test name="u85 Test ir 13 3 NE -3 11" id="u85" register="ir" start="13" numBits="3" comparison="NE" value="-3" omission="11" />
+  <Test name="u86 Test ir 13 3 NE -2 9" id="u86" register="ir" start="13" numBits="3" comparison="NE" value="-2" omission="9" />
+  <Test name="u87 Test ir 13 3 NE -1 9" id="u87" register="ir" start="13" numBits="3" comparison="NE" value="-1" omission="9" />
+  <Test name="u96 Test mar 0 12 NE -1 1" id="u96" register="mar" start="0" numBits="12" comparison="NE" value="-1" omission="1" />
+  <Test name="u98 Test mar 0 12 EQ -1 1" id="u98" register="mar" start="0" numBits="12" comparison="EQ" value="-1" omission="1" />
+  <Test name="u103 Test diff 0 17 NE 0 1" id="u103" register="diff" start="0" numBits="17" comparison="NE" value="0" omission="1" />
+  <Test name="u104 Test diff 0 17 EQ 0 1" id="u104" register="diff" start="0" numBits="17" comparison="EQ" value="0" omission="1" />
+  <Test name="u107 Test diff 0 1 NE -1 1" id="u107" register="diff" start="0" numBits="1" comparison="NE" value="-1" omission="1" />
+  <Increment name="u110 Increment pc 1" id="u110" register="pc" delta="1" />
+  <Shift name="u68 Shift result result logical left 1" id="u68" source="result" destination="result" type="logical" direction="left" distance="1" />
+  <Shift name="u70 Shift result result logical left 2" id="u70" source="result" destination="result" type="logical" direction="left" distance="2" />
+  <Shift name="u72 Shift result result logical left 4" id="u72" source="result" destination="result" type="logical" direction="left" distance="4" />
+  <Shift name="u74 Shift result result logical left 8" id="u74" source="result" destination="result" type="logical" direction="left" distance="8" />
+  <Shift name="u76 Shift result result logical right 1" id="u76" source="result" destination="result" type="logical" direction="right" distance="1" />
+  <Shift name="u77 Shift result result logical right 2" id="u77" source="result" destination="result" type="logical" direction="right" distance="2" />
+  <Shift name="u78 Shift result result logical right 4" id="u78" source="result" destination="result" type="logical" direction="right" distance="4" />
+  <Shift name="u79 Shift result result logical right 8" id="u79" source="result" destination="result" type="logical" direction="right" distance="8" />
+  <Logical name="u64 Logical AND left right result" id="u64" type="AND" source1="left" source2="right" destination="result" />
+  <Logical name="u65 Logical OR left right result" id="u65" type="OR" source1="left" source2="right" destination="result" />
+  <Logical name="u66 Logical XOR left right result" id="u66" type="XOR" source1="left" source2="right" destination="result" />
+  <Arithmetic name="u59 Arithmetic SUBTRACT wideA wideB diff" id="u59" type="SUBTRACT" source1="wideA" source2="wideB" destination="diff" />
+  <Arithmetic name="u62 Arithmetic ADD left right result" id="u62" type="ADD" source1="left" source2="right" destination="result" />
+  <Arithmetic name="u63 Arithmetic SUBTRACT left right result" id="u63" type="SUBTRACT" source1="left" source2="right" destination="result" />
+  <Arithmetic name="u88 Arithmetic MULTIPLY left right result" id="u88" type="MULTIPLY" source1="left" source2="right" destination="result" />
+  <Arithmetic name="u90 Arithmetic ADD left imm result" id="u90" type="ADD" source1="left" source2="imm" destination="result" />
+  <Arithmetic name="u99 Arithmetic ADD pc offset pc" id="u99" type="ADD" source1="pc" source2="offset" destination="pc" />
+  <TransferRtoR name="u0 TransferRtoR x0 0 left 0 16" id="u0" source="x0" srcStartBit="0" dest="left" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u2 TransferRtoR x1 0 left 0 16" id="u2" source="x1" srcStartBit="0" dest="left" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u4 TransferRtoR x2 0 left 0 16" id="u4" source="x2" srcStartBit="0" dest="left" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u6 TransferRtoR x3 0 left 0 16" id="u6" source="x3" srcStartBit="0" dest="left" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u8 TransferRtoR x4 0 left 0 16" id="u8" source="x4" srcStartBit="0" dest="left" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u10 TransferRtoR x5 0 left 0 16" id="u10" source="x5" srcStartBit="0" dest="left" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u12 TransferRtoR x6 0 left 0 16" id="u12" source="x6" srcStartBit="0" dest="left" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u14 TransferRtoR x7 0 left 0 16" id="u14" source="x7" srcStartBit="0" dest="left" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u16 TransferRtoR x0 0 right 0 16" id="u16" source="x0" srcStartBit="0" dest="right" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u18 TransferRtoR x1 0 right 0 16" id="u18" source="x1" srcStartBit="0" dest="right" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u20 TransferRtoR x2 0 right 0 16" id="u20" source="x2" srcStartBit="0" dest="right" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u22 TransferRtoR x3 0 right 0 16" id="u22" source="x3" srcStartBit="0" dest="right" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u24 TransferRtoR x4 0 right 0 16" id="u24" source="x4" srcStartBit="0" dest="right" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u26 TransferRtoR x5 0 right 0 16" id="u26" source="x5" srcStartBit="0" dest="right" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u28 TransferRtoR x6 0 right 0 16" id="u28" source="x6" srcStartBit="0" dest="right" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u30 TransferRtoR x7 0 right 0 16" id="u30" source="x7" srcStartBit="0" dest="right" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u40 TransferRtoR result 0 x1 0 16" id="u40" source="result" srcStartBit="0" dest="x1" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u41 TransferRtoR result 0 x2 0 16" id="u41" source="result" srcStartBit="0" dest="x2" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u42 TransferRtoR result 0 x3 0 16" id="u42" source="result" srcStartBit="0" dest="x3" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u43 TransferRtoR result 0 x4 0 16" id="u43" source="result" srcStartBit="0" dest="x4" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u44 TransferRtoR result 0 x5 0 16" id="u44" source="result" srcStartBit="0" dest="x5" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u45 TransferRtoR result 0 x6 0 16" id="u45" source="result" srcStartBit="0" dest="x6" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u46 TransferRtoR result 0 x7 0 16" id="u46" source="result" srcStartBit="0" dest="x7" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u50 TransferRtoR ir 10 imm 10 6" id="u50" source="ir" srcStartBit="10" dest="imm" destStartBit="10" numBits="6" />
+  <TransferRtoR name="u54 TransferRtoR left 0 wideA 1 16" id="u54" source="left" srcStartBit="0" dest="wideA" destStartBit="1" numBits="16" />
+  <TransferRtoR name="u58 TransferRtoR right 0 wideB 1 16" id="u58" source="right" srcStartBit="0" dest="wideB" destStartBit="1" numBits="16" />
+  <TransferRtoR name="u61 TransferRtoR diff 0 result 15 1" id="u61" source="diff" srcStartBit="0" dest="result" destStartBit="15" numBits="1" />
+  <TransferRtoR name="u67 TransferRtoR left 0 result 0 16" id="u67" source="left" srcStartBit="0" dest="result" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u89 TransferRtoR imm 0 right 0 16" id="u89" source="imm" srcStartBit="0" dest="right" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u91 TransferRtoR result 4 mar 0 12" id="u91" source="result" srcStartBit="4" dest="mar" destStartBit="0" numBits="12" />
+  <TransferRtoR name="u94 TransferRtoR mdr 0 result 0 16" id="u94" source="mdr" srcStartBit="0" dest="result" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u95 TransferRtoR right 0 mdr 0 16" id="u95" source="right" srcStartBit="0" dest="mdr" destStartBit="0" numBits="16" />
+  <TransferRtoR name="u100 TransferRtoR imm 4 offset 0 12" id="u100" source="imm" srcStartBit="4" dest="offset" destStartBit="0" numBits="12" />
+  <TransferRtoR name="u101 TransferRtoR pc 0 result 4 12" id="u101" source="pc" srcStartBit="0" dest="result" destStartBit="4" numBits="12" />
+  <TransferRtoR name="u102 TransferRtoR ir 4 pc 0 12" id="u102" source="ir" srcStartBit="4" dest="pc" destStartBit="0" numBits="12" />
+  <TransferRtoR name="u105 TransferRtoR mar 0 pc 0 12" id="u105" source="mar" srcStartBit="0" dest="pc" destStartBit="0" numBits="12" />
+  <TransferRtoR name="u106 TransferRtoR ir 7 result 0 9" id="u106" source="ir" srcStartBit="7" dest="result" destStartBit="0" numBits="9" />
+  <Decode name="u111 Decode ir" id="u111" ir="ir" />
+  <SetCondBit name="u108 SetCondBit stopbit 1" id="u108" bit="stopbit" value="1" />
+  <IO name="u92 IO output integer mdr [Console]" id="u92" direction="output" type="integer" buffer="mdr" connection="[Console]" />
+  <MemoryAccess name="u93 MemoryAccess read DMEM mdr mar" id="u93" direction="read" memory="DMEM" data="mdr" address="mar" />
+  <MemoryAccess name="u97 MemoryAccess write DMEM mdr mar" id="u97" direction="write" memory="DMEM" data="mdr" address="mar" />
+  <MemoryAccess name="u109 MemoryAccess read IMEM ir pc" id="u109" direction="read" memory="IMEM" data="ir" address="pc" />
+  <End id="end" />
+  <FetchSequence>
+    <Microinstruction microRef="u109" />
+    <Microinstruction microRef="u110" />
+    <Microinstruction microRef="u111" />
+  </FetchSequence>
+  <MachineInstruction name="ALU" opcode="0" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699">
+    <Microinstruction microRef="u1" />
+    <Microinstruction microRef="u0" />
+    <Microinstruction microRef="u3" />
+    <Microinstruction microRef="u2" />
+    <Microinstruction microRef="u5" />
+    <Microinstruction microRef="u4" />
+    <Microinstruction microRef="u7" />
+    <Microinstruction microRef="u6" />
+    <Microinstruction microRef="u9" />
+    <Microinstruction microRef="u8" />
+    <Microinstruction microRef="u11" />
+    <Microinstruction microRef="u10" />
+    <Microinstruction microRef="u13" />
+    <Microinstruction microRef="u12" />
+    <Microinstruction microRef="u15" />
+    <Microinstruction microRef="u14" />
+    <Microinstruction microRef="u17" />
+    <Microinstruction microRef="u16" />
+    <Microinstruction microRef="u19" />
+    <Microinstruction microRef="u18" />
+    <Microinstruction microRef="u21" />
+    <Microinstruction microRef="u20" />
+    <Microinstruction microRef="u23" />
+    <Microinstruction microRef="u22" />
+    <Microinstruction microRef="u25" />
+    <Microinstruction microRef="u24" />
+    <Microinstruction microRef="u27" />
+    <Microinstruction microRef="u26" />
+    <Microinstruction microRef="u29" />
+    <Microinstruction microRef="u28" />
+    <Microinstruction microRef="u31" />
+    <Microinstruction microRef="u30" />
+    <Microinstruction microRef="u80" />
+    <Microinstruction microRef="u62" />
+    <Microinstruction microRef="u81" />
+    <Microinstruction microRef="u63" />
+    <Microinstruction microRef="u82" />
+    <Microinstruction microRef="u64" />
+    <Microinstruction microRef="u83" />
+    <Microinstruction microRef="u65" />
+    <Microinstruction microRef="u84" />
+    <Microinstruction microRef="u66" />
+    <Microinstruction microRef="u85" />
+    <Microinstruction microRef="u51" />
+    <Microinstruction microRef="u53" />
+    <Microinstruction microRef="u52" />
+    <Microinstruction microRef="u54" />
+    <Microinstruction microRef="u55" />
+    <Microinstruction microRef="u57" />
+    <Microinstruction microRef="u56" />
+    <Microinstruction microRef="u58" />
+    <Microinstruction microRef="u59" />
+    <Microinstruction microRef="u60" />
+    <Microinstruction microRef="u61" />
+    <Microinstruction microRef="u86" />
+    <Microinstruction microRef="u67" />
+    <Microinstruction microRef="u69" />
+    <Microinstruction microRef="u68" />
+    <Microinstruction microRef="u71" />
+    <Microinstruction microRef="u70" />
+    <Microinstruction microRef="u73" />
+    <Microinstruction microRef="u72" />
+    <Microinstruction microRef="u75" />
+    <Microinstruction microRef="u74" />
+    <Microinstruction microRef="u87" />
+    <Microinstruction microRef="u67" />
+    <Microinstruction microRef="u69" />
+    <Microinstruction microRef="u76" />
+    <Microinstruction microRef="u71" />
+    <Microinstruction microRef="u77" />
+    <Microinstruction microRef="u73" />
+    <Microinstruction microRef="u78" />
+    <Microinstruction microRef="u75" />
+    <Microinstruction microRef="u79" />
+    <Microinstruction microRef="u33" />
+    <Microinstruction microRef="u40" />
+    <Microinstruction microRef="u34" />
+    <Microinstruction microRef="u41" />
+    <Microinstruction microRef="u35" />
+    <Microinstruction microRef="u42" />
+    <Microinstruction microRef="u36" />
+    <Microinstruction microRef="u43" />
+    <Microinstruction microRef="u37" />
+    <Microinstruction microRef="u44" />
+    <Microinstruction microRef="u38" />
+    <Microinstruction microRef="u45" />
+    <Microinstruction microRef="u39" />
+    <Microinstruction microRef="u46" />
+    <Microinstruction microRef="end" />
+  </MachineInstruction>
+  <MachineInstruction name="MUL" opcode="1" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699">
+    <Microinstruction microRef="u1" />
+    <Microinstruction microRef="u0" />
+    <Microinstruction microRef="u3" />
+    <Microinstruction microRef="u2" />
+    <Microinstruction microRef="u5" />
+    <Microinstruction microRef="u4" />
+    <Microinstruction microRef="u7" />
+    <Microinstruction microRef="u6" />
+    <Microinstruction microRef="u9" />
+    <Microinstruction microRef="u8" />
+    <Microinstruction microRef="u11" />
+    <Microinstruction microRef="u10" />
+    <Microinstruction microRef="u13" />
+    <Microinstruction microRef="u12" />
+    <Microinstruction microRef="u15" />
+    <Microinstruction microRef="u14" />
+    <Microinstruction microRef="u17" />
+    <Microinstruction microRef="u16" />
+    <Microinstruction microRef="u19" />
+    <Microinstruction microRef="u18" />
+    <Microinstruction microRef="u21" />
+    <Microinstruction microRef="u20" />
+    <Microinstruction microRef="u23" />
+    <Microinstruction microRef="u22" />
+    <Microinstruction microRef="u25" />
+    <Microinstruction microRef="u24" />
+    <Microinstruction microRef="u27" />
+    <Microinstruction microRef="u26" />
+    <Microinstruction microRef="u29" />
+    <Microinstruction microRef="u28" />
+    <Microinstruction microRef="u31" />
+    <Microinstruction microRef="u30" />
+    <Microinstruction microRef="u88" />
+    <Microinstruction microRef="u33" />
+    <Microinstruction microRef="u40" />
+    <Microinstruction microRef="u34" />
+    <Microinstruction microRef="u41" />
+    <Microinstruction microRef="u35" />
+    <Microinstruction microRef="u42" />
+    <Microinstruction microRef="u36" />
+    <Microinstruction microRef="u43" />
+    <Microinstruction microRef="u37" />
+    <Microinstruction microRef="u44" />
+    <Microinstruction microRef="u38" />
+    <Microinstruction microRef="u45" />
+    <Microinstruction microRef="u39" />
+    <Microinstruction microRef="u46" />
+    <Microinstruction microRef="end" />
+  </MachineInstruction>
+  <MachineInstruction name="ADDI" opcode="2" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699">
+    <Microinstruction microRef="u1" />
+    <Microinstruction microRef="u0" />
+    <Microinstruction microRef="u3" />
+    <Microinstruction microRef="u2" />
+    <Microinstruction microRef="u5" />
+    <Microinstruction microRef="u4" />
+    <Microinstruction microRef="u7" />
+    <Microinstruction microRef="u6" />
+    <Microinstruction microRef="u9" />
+    <Microinstruction microRef="u8" />
+    <Microinstruction microRef="u11" />
+    <Microinstruction microRef="u10" />
+    <Microinstruction microRef="u13" />
+    <Microinstruction microRef="u12" />
+    <Microinstruction microRef="u15" />
+    <Microinstruction microRef="u14" />
+    <Microinstruction microRef="u47" />
+    <Microinstruction microRef="u49" />
+    <Microinstruction microRef="u48" />
+    <Microinstruction microRef="u50" />
+    <Microinstruction microRef="u89" />
+    <Microinstruction microRef="u62" />
+    <Microinstruction microRef="u33" />
+    <Microinstruction microRef="u40" />
+    <Microinstruction microRef="u34" />
+    <Microinstruction microRef="u41" />
+    <Microinstruction microRef="u35" />
+    <Microinstruction microRef="u42" />
+    <Microinstruction microRef="u36" />
+    <Microinstruction microRef="u43" />
+    <Microinstruction microRef="u37" />
+    <Microinstruction microRef="u44" />
+    <Microinstruction microRef="u38" />
+    <Microinstruction microRef="u45" />
+    <Microinstruction microRef="u39" />
+    <Microinstruction microRef="u46" />
+    <Microinstruction microRef="end" />
+  </MachineInstruction>
+  <MachineInstruction name="ANDI" opcode="3" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699">
+    <Microinstruction microRef="u1" />
+    <Microinstruction microRef="u0" />
+    <Microinstruction microRef="u3" />
+    <Microinstruction microRef="u2" />
+    <Microinstruction microRef="u5" />
+    <Microinstruction microRef="u4" />
+    <Microinstruction microRef="u7" />
+    <Microinstruction microRef="u6" />
+    <Microinstruction microRef="u9" />
+    <Microinstruction microRef="u8" />
+    <Microinstruction microRef="u11" />
+    <Microinstruction microRef="u10" />
+    <Microinstruction microRef="u13" />
+    <Microinstruction microRef="u12" />
+    <Microinstruction microRef="u15" />
+    <Microinstruction microRef="u14" />
+    <Microinstruction microRef="u47" />
+    <Microinstruction microRef="u49" />
+    <Microinstruction microRef="u48" />
+    <Microinstruction microRef="u50" />
+    <Microinstruction microRef="u89" />
+    <Microinstruction microRef="u64" />
+    <Microinstruction microRef="u33" />
+    <Microinstruction microRef="u40" />
+    <Microinstruction microRef="u34" />
+    <Microinstruction microRef="u41" />
+    <Microinstruction microRef="u35" />
+    <Microinstruction microRef="u42" />
+    <Microinstruction microRef="u36" />
+    <Microinstruction microRef="u43" />
+    <Microinstruction microRef="u37" />
+    <Microinstruction microRef="u44" />
+    <Microinstruction microRef="u38" />
+    <Microinstruction microRef="u45" />
+    <Microinstruction microRef="u39" />
+    <Microinstruction microRef="u46" />
+    <Microinstruction microRef="end" />
+  </MachineInstruction>
+  <MachineInstruction name="ORI" opcode="4" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699">
+    <Microinstruction microRef="u1" />
+    <Microinstruction microRef="u0" />
+    <Microinstruction microRef="u3" />
+    <Microinstruction microRef="u2" />
+    <Microinstruction microRef="u5" />
+    <Microinstruction microRef="u4" />
+    <Microinstruction microRef="u7" />
+    <Microinstruction microRef="u6" />
+    <Microinstruction microRef="u9" />
+    <Microinstruction microRef="u8" />
+    <Microinstruction microRef="u11" />
+    <Microinstruction microRef="u10" />
+    <Microinstruction microRef="u13" />
+    <Microinstruction microRef="u12" />
+    <Microinstruction microRef="u15" />
+    <Microinstruction microRef="u14" />
+    <Microinstruction microRef="u47" />
+    <Microinstruction microRef="u49" />
+    <Microinstruction microRef="u48" />
+    <Microinstruction microRef="u50" />
+    <Microinstruction microRef="u89" />
+    <Microinstruction microRef="u65" />
+    <Microinstruction microRef="u33" />
+    <Microinstruction microRef="u40" />
+    <Microinstruction microRef="u34" />
+    <Microinstruction microRef="u41" />
+    <Microinstruction microRef="u35" />
+    <Microinstruction microRef="u42" />
+    <Microinstruction microRef="u36" />
+    <Microinstruction microRef="u43" />
+    <Microinstruction microRef="u37" />
+    <Microinstruction microRef="u44" />
+    <Microinstruction microRef="u38" />
+    <Microinstruction microRef="u45" />
+    <Microinstruction microRef="u39" />
+    <Microinstruction microRef="u46" />
+    <Microinstruction microRef="end" />
+  </MachineInstruction>
+  <MachineInstruction name="SLTI" opcode="5" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699">
+    <Microinstruction microRef="u1" />
+    <Microinstruction microRef="u0" />
+    <Microinstruction microRef="u3" />
+    <Microinstruction microRef="u2" />
+    <Microinstruction microRef="u5" />
+    <Microinstruction microRef="u4" />
+    <Microinstruction microRef="u7" />
+    <Microinstruction microRef="u6" />
+    <Microinstruction microRef="u9" />
+    <Microinstruction microRef="u8" />
+    <Microinstruction microRef="u11" />
+    <Microinstruction microRef="u10" />
+    <Microinstruction microRef="u13" />
+    <Microinstruction microRef="u12" />
+    <Microinstruction microRef="u15" />
+    <Microinstruction microRef="u14" />
+    <Microinstruction microRef="u47" />
+    <Microinstruction microRef="u49" />
+    <Microinstruction microRef="u48" />
+    <Microinstruction microRef="u50" />
+    <Microinstruction microRef="u89" />
+    <Microinstruction microRef="u51" />
+    <Microinstruction microRef="u53" />
+    <Microinstruction microRef="u52" />
+    <Microinstruction microRef="u54" />
+    <Microinstruction microRef="u55" />
+    <Microinstruction microRef="u57" />
+    <Microinstruction microRef="u56" />
+    <Microinstruction microRef="u58" />
+    <Microinstruction microRef="u59" />
+    <Microinstruction microRef="u60" />
+    <Microinstruction microRef="u61" />
+    <Microinstruction microRef="u33" />
+    <Microinstruction microRef="u40" />
+    <Microinstruction microRef="u34" />
+    <Microinstruction microRef="u41" />
+    <Microinstruction microRef="u35" />
+    <Microinstruction microRef="u42" />
+    <Microinstruction microRef="u36" />
+    <Microinstruction microRef="u43" />
+    <Microinstruction microRef="u37" />
+    <Microinstruction microRef="u44" />
+    <Microinstruction microRef="u38" />
+    <Microinstruction microRef="u45" />
+    <Microinstruction microRef="u39" />
+    <Microinstruction microRef="u46" />
+    <Microinstruction microRef="end" />
+  </MachineInstruction>
+  <MachineInstruction name="LW" opcode="6" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699">
+    <Microinstruction microRef="u1" />
+    <Microinstruction microRef="u0" />
+    <Microinstruction microRef="u3" />
+    <Microinstruction microRef="u2" />
+    <Microinstruction microRef="u5" />
+    <Microinstruction microRef="u4" />
+    <Microinstruction microRef="u7" />
+    <Microinstruction microRef="u6" />
+    <Microinstruction microRef="u9" />
+    <Microinstruction microRef="u8" />
+    <Microinstruction microRef="u11" />
+    <Microinstruction microRef="u10" />
+    <Microinstruction microRef="u13" />
+    <Microinstruction microRef="u12" />
+    <Microinstruction microRef="u15" />
+    <Microinstruction microRef="u14" />
+    <Microinstruction microRef="u47" />
+    <Microinstruction microRef="u49" />
+    <Microinstruction microRef="u48" />
+    <Microinstruction microRef="u50" />
+    <Microinstruction microRef="u90" />
+    <Microinstruction microRef="u91" />
+    <Microinstruction microRef="u93" />
+    <Microinstruction microRef="u94" />
+    <Microinstruction microRef="u33" />
+    <Microinstruction microRef="u40" />
+    <Microinstruction microRef="u34" />
+    <Microinstruction microRef="u41" />
+    <Microinstruction microRef="u35" />
+    <Microinstruction microRef="u42" />
+    <Microinstruction microRef="u36" />
+    <Microinstruction microRef="u43" />
+    <Microinstruction microRef="u37" />
+    <Microinstruction microRef="u44" />
+    <Microinstruction microRef="u38" />
+    <Microinstruction microRef="u45" />
+    <Microinstruction microRef="u39" />
+    <Microinstruction microRef="u46" />
+    <Microinstruction microRef="u92" />
+    <Microinstruction microRef="end" />
+  </MachineInstruction>
+  <MachineInstruction name="SW" opcode="7" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699">
+    <Microinstruction microRef="u1" />
+    <Microinstruction microRef="u0" />
+    <Microinstruction microRef="u3" />
+    <Microinstruction microRef="u2" />
+    <Microinstruction microRef="u5" />
+    <Microinstruction microRef="u4" />
+    <Microinstruction microRef="u7" />
+    <Microinstruction microRef="u6" />
+    <Microinstruction microRef="u9" />
+    <Microinstruction microRef="u8" />
+    <Microinstruction microRef="u11" />
+    <Microinstruction microRef="u10" />
+    <Microinstruction microRef="u13" />
+    <Microinstruction microRef="u12" />
+    <Microinstruction microRef="u15" />
+    <Microinstruction microRef="u14" />
+    <Microinstruction microRef="u32" />
+    <Microinstruction microRef="u16" />
+    <Microinstruction microRef="u33" />
+    <Microinstruction microRef="u18" />
+    <Microinstruction microRef="u34" />
+    <Microinstruction microRef="u20" />
+    <Microinstruction microRef="u35" />
+    <Microinstruction microRef="u22" />
+    <Microinstruction microRef="u36" />
+    <Microinstruction microRef="u24" />
+    <Microinstruction microRef="u37" />
+    <Microinstruction microRef="u26" />
+    <Microinstruction microRef="u38" />
+    <Microinstruction microRef="u28" />
+    <Microinstruction microRef="u39" />
+    <Microinstruction microRef="u30" />
+    <Microinstruction microRef="u47" />
+    <Microinstruction microRef="u49" />
+    <Microinstruction microRef="u48" />
+    <Microinstruction microRef="u50" />
+    <Microinstruction microRef="u90" />
+    <Microinstruction microRef="u91" />
+    <Microinstruction microRef="u95" />
+    <Microinstruction microRef="u96" />
+    <Microinstruction microRef="u92" />
+    <Microinstruction microRef="u98" />
+    <Microinstruction microRef="u97" />
+    <Microinstruction microRef="end" />
+  </MachineInstruction>
+  <MachineInstruction name="BEQ" opcode="8" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699">
+    <Microinstruction microRef="u1" />
+    <Microinstruction microRef="u0" />
+    <Microinstruction microRef="u3" />
+    <Microinstruction microRef="u2" />
+    <Microinstruction microRef="u5" />
+    <Microinstruction microRef="u4" />
+    <Microinstruction microRef="u7" />
+    <Microinstruction microRef="u6" />
+    <Microinstruction microRef="u9" />
+    <Microinstruction microRef="u8" />
+    <Microinstruction microRef="u11" />
+    <Microinstruction microRef="u10" />
+    <Microinstruction microRef="u13" />
+    <Microinstruction microRef="u12" />
+    <Microinstruction microRef="u15" />
+    <Microinstruction microRef="u14" />
+    <Microinstruction microRef="u32" />
+    <Microinstruction microRef="u16" />
+    <Microinstruction microRef="u33" />
+    <Microinstruction microRef="u18" />
+    <Microinstruction microRef="u34" />
+    <Microinstruction microRef="u20" />
+    <Microinstruction microRef="u35" />
+    <Microinstruction microRef="u22" />
+    <Microinstruction microRef="u36" />
+    <Microinstruction microRef="u24" />
+    <Microinstruction microRef="u37" />
+    <Microinstruction microRef="u26" />
+    <Microinstruction microRef="u38" />
+    <Microinstruction microRef="u28" />
+    <Microinstruction microRef="u39" />
+    <Microinstruction microRef="u30" />
+    <Microinstruction microRef="u51" />
+    <Microinstruction microRef="u53" />
+    <Microinstruction microRef="u52" />
+    <Microinstruction microRef="u54" />
+    <Microinstruction microRef="u55" />
+    <Microinstruction microRef="u57" />
+    <Microinstruction microRef="u56" />
+    <Microinstruction microRef="u58" />
+    <Microinstruction microRef="u59" />
+    <Microinstruction microRef="u47" />
+    <Microinstruction microRef="u49" />
+    <Microinstruction microRef="u48" />
+    <Microinstruction microRef="u50" />
+    <Microinstruction microRef="u100" />
+    <Microinstruction microRef="u103" />
+    <Microinstruction microRef="u99" />
+    <Microinstruction microRef="end" />
+  </MachineInstruction>
+  <MachineInstruction name="BNE" opcode="9" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699">
+    <Microinstruction microRef="u1" />
+    <Microinstruction microRef="u0" />
+    <Microinstruction microRef="u3" />
+    <Microinstruction microRef="u2" />
+    <Microinstruction microRef="u5" />
+    <Microinstruction microRef="u4" />
+    <Microinstruction microRef="u7" />
+    <Microinstruction microRef="u6" />
+    <Microinstruction microRef="u9" />
+    <Microinstruction microRef="u8" />
+    <Microinstruction microRef="u11" />
+    <Microinstruction microRef="u10" />
+    <Microinstruction microRef="u13" />
+    <Microinstruction microRef="u12" />
+    <Microinstruction microRef="u15" />
+    <Microinstruction microRef="u14" />
+    <Microinstruction microRef="u32" />
+    <Microinstruction microRef="u16" />
+    <Microinstruction microRef="u33" />
+    <Microinstruction microRef="u18" />
+    <Microinstruction microRef="u34" />
+    <Microinstruction microRef="u20" />
+    <Microinstruction microRef="u35" />
+    <Microinstruction microRef="u22" />
+    <Microinstruction microRef="u36" />
+    <Microinstruction microRef="u24" />
+    <Microinstruction microRef="u37" />
+    <Microinstruction microRef="u26" />
+    <Microinstruction microRef="u38" />
+    <Microinstruction microRef="u28" />
+    <Microinstruction microRef="u39" />
+    <Microinstruction microRef="u30" />
+    <Microinstruction microRef="u51" />
+    <Microinstruction microRef="u53" />
+    <Microinstruction microRef="u52" />
+    <Microinstruction microRef="u54" />
+    <Microinstruction microRef="u55" />
+    <Microinstruction microRef="u57" />
+    <Microinstruction microRef="u56" />
+    <Microinstruction microRef="u58" />
+    <Microinstruction microRef="u59" />
+    <Microinstruction microRef="u47" />
+    <Microinstruction microRef="u49" />
+    <Microinstruction microRef="u48" />
+    <Microinstruction microRef="u50" />
+    <Microinstruction microRef="u100" />
+    <Microinstruction microRef="u104" />
+    <Microinstruction microRef="u99" />
+    <Microinstruction microRef="end" />
+  </MachineInstruction>
+  <MachineInstruction name="JALR" opcode="a" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699">
+    <Microinstruction microRef="u1" />
+    <Microinstruction microRef="u0" />
+    <Microinstruction microRef="u3" />
+    <Microinstruction microRef="u2" />
+    <Microinstruction microRef="u5" />
+    <Microinstruction microRef="u4" />
+    <Microinstruction microRef="u7" />
+    <Microinstruction microRef="u6" />
+    <Microinstruction microRef="u9" />
+    <Microinstruction microRef="u8" />
+    <Microinstruction microRef="u11" />
+    <Microinstruction microRef="u10" />
+    <Microinstruction microRef="u13" />
+    <Microinstruction microRef="u12" />
+    <Microinstruction microRef="u15" />
+    <Microinstruction microRef="u14" />
+    <Microinstruction microRef="u47" />
+    <Microinstruction microRef="u49" />
+    <Microinstruction microRef="u48" />
+    <Microinstruction microRef="u50" />
+    <Microinstruction microRef="u90" />
+    <Microinstruction microRef="u91" />
+    <Microinstruction microRef="u60" />
+    <Microinstruction microRef="u101" />
+    <Microinstruction microRef="u105" />
+    <Microinstruction microRef="u33" />
+    <Microinstruction microRef="u40" />
+    <Microinstruction microRef="u34" />
+    <Microinstruction microRef="u41" />
+    <Microinstruction microRef="u35" />
+    <Microinstruction microRef="u42" />
+    <Microinstruction microRef="u36" />
+    <Microinstruction microRef="u43" />
+    <Microinstruction microRef="u37" />
+    <Microinstruction microRef="u44" />
+    <Microinstruction microRef="u38" />
+    <Microinstruction microRef="u45" />
+    <Microinstruction microRef="u39" />
+    <Microinstruction microRef="u46" />
+    <Microinstruction microRef="end" />
+  </MachineInstruction>
+  <MachineInstruction name="LUI" opcode="b" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699">
+    <Microinstruction microRef="u60" />
+    <Microinstruction microRef="u106" />
+    <Microinstruction microRef="u33" />
+    <Microinstruction microRef="u40" />
+    <Microinstruction microRef="u34" />
+    <Microinstruction microRef="u41" />
+    <Microinstruction microRef="u35" />
+    <Microinstruction microRef="u42" />
+    <Microinstruction microRef="u36" />
+    <Microinstruction microRef="u43" />
+    <Microinstruction microRef="u37" />
+    <Microinstruction microRef="u44" />
+    <Microinstruction microRef="u38" />
+    <Microinstruction microRef="u45" />
+    <Microinstruction microRef="u39" />
+    <Microinstruction microRef="u46" />
+    <Microinstruction microRef="end" />
+  </MachineInstruction>
+  <MachineInstruction name="BLT" opcode="c" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699">
+    <Microinstruction microRef="u1" />
+    <Microinstruction microRef="u0" />
+    <Microinstruction microRef="u3" />
+    <Microinstruction microRef="u2" />
+    <Microinstruction microRef="u5" />
+    <Microinstruction microRef="u4" />
+    <Microinstruction microRef="u7" />
+    <Microinstruction microRef="u6" />
+    <Microinstruction microRef="u9" />
+    <Microinstruction microRef="u8" />
+    <Microinstruction microRef="u11" />
+    <Microinstruction microRef="u10" />
+    <Microinstruction microRef="u13" />
+    <Microinstruction microRef="u12" />
+    <Microinstruction microRef="u15" />
+    <Microinstruction microRef="u14" />
+    <Microinstruction microRef="u32" />
+    <Microinstruction microRef="u16" />
+    <Microinstruction microRef="u33" />
+    <Microinstruction microRef="u18" />
+    <Microinstruction microRef="u34" />
+    <Microinstruction microRef="u20" />
+    <Microinstruction microRef="u35" />
+    <Microinstruction microRef="u22" />
+    <Microinstruction microRef="u36" />
+    <Microinstruction microRef="u24" />
+    <Microinstruction microRef="u37" />
+    <Microinstruction microRef="u26" />
+    <Microinstruction microRef="u38" />
+    <Microinstruction microRef="u28" />
+    <Microinstruction microRef="u39" />
+    <Microinstruction microRef="u30" />
+    <Microinstruction microRef="u51" />
+    <Microinstruction microRef="u53" />
+    <Microinstruction microRef="u52" />
+    <Microinstruction microRef="u54" />
+    <Microinstruction microRef="u55" />
+    <Microinstruction microRef="u57" />
+    <Microinstruction microRef="u56" />
+    <Microinstruction microRef="u58" />
+    <Microinstruction microRef="u59" />
+    <Microinstruction microRef="u47" />
+    <Microinstruction microRef="u49" />
+    <Microinstruction microRef="u48" />
+    <Microinstruction microRef="u50" />
+    <Microinstruction microRef="u100" />
+    <Microinstruction microRef="u107" />
+    <Microinstruction microRef="u99" />
+    <Microinstruction microRef="end" />
+  </MachineInstruction>
+  <MachineInstruction name="JAL" opcode="d" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699">
+    <Microinstruction microRef="u60" />
+    <Microinstruction microRef="u101" />
+    <Microinstruction microRef="u46" />
+    <Microinstruction microRef="u102" />
+    <Microinstruction microRef="end" />
+  </MachineInstruction>
+  <MachineInstruction name="J" opcode="e" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699">
+    <Microinstruction microRef="u102" />
+    <Microinstruction microRef="end" />
+  </MachineInstruction>
+  <MachineInstruction name="HALT" opcode="f" instructionFormat="op operand" assemblyFormat="op operand" instructionColors="#acd0a5 #b68699" assemblyColors="#acd0a5 #b68699">
+    <Microinstruction microRef="u108" />
+    <Microinstruction microRef="end" />
+  </MachineInstruction>
+  <LoadingInfo ram="IMEM" startingAddress="0" />
+  <IndexingInfo indexFromRight="false" />
+  <ProgramCounterInfo programCounter="pc" />
+</Machine>

@@ -6,3 +6,9 @@ __pycache__/
 /*.png
 /*.ps1
 /*.py
+
+/.demo-runtime/
+/dbg.a
+/debug.cpu
+/talk.*
+/final-talk.*
