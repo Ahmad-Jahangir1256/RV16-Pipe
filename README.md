@@ -2,7 +2,15 @@
 
 [Report PDF](submission/RV16-Report.pdf)  /  [PowerPoint](submission/RV16-Pipe.pptx)  /  [Shared assembly](demo/common.asm)
 
-[Viva and rehearsal guide](submission/Viva.md) / [Slide PDF](submission/Slides.pdf)
+[Printable rehearsal guide](submission/Rehearsal-Guide.pdf) / [Script and viva answers](submission/Viva.md) / [Slide PDF](submission/Slides.pdf)
+
+## Presentation day
+
+On the prepared Windows laptop, run [Start-RV16.exe](Start-RV16.exe) from the project root. It opens CPU Sim, Logisim, the browser workbench and the PowerPoint deck. Press F5 in PowerPoint. Switch to CPU Sim on slide 8. Pages 5 and 6 of the rehearsal guide cover the live demonstration.
+
+The [Windows launcher source](demo/Launcher.cs) uses the installed Logisim-evolution under Program Files, a PowerPoint file association, a default browser and Python with FastAPI and Uvicorn. It expects Java 8 with JavaFX at `.demo-runtime/java/bin/javaw.exe` and CPU Sim at `.demo-runtime/cpu/CPUSim-4.0.11.jar`. These runtimes are private to the laptop. For another computer, install the dependencies first or use the manual steps below.
+
+To rebuild from the repository root in a Visual Studio Developer Command Prompt, run `csc /target:winexe /optimize+ /out:Start-RV16.exe demo\Launcher.cs`.
 
 ## Live demonstration
 
