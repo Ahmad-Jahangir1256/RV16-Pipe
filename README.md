@@ -1,14 +1,23 @@
-# RV16-Pipe
+![RV16-Pipe — Assembly optimizer](docs/media/rv16-pipe.png)
 
-**Write assembly. See where the cycles go. Test a faster version.**
+## Write assembly. See where the cycles go. Test a faster version.
 
 RV16-Pipe is a browser workbench for a custom 16-bit, RISC-V-inspired processor. Step through a five-stage pipeline, inspect stalls and forwarding, then compare an optimized program with your original on the same processor.
 
 [Try the demo](#start-the-workbench) · [How optimization works](#rv16-assembly-optimizer) · [Processor source](rv16/) · [Logisim circuit](demo/Live.circ) · [Project report](submission/RV16-Report.pdf)
 
+![Animated product demo showing the four-pass loop, Optimize button and side-by-side assembly rewrite](docs/media/optimize.gif)
+
+*Product animation · Select **Optimize** to review the proposed changes. Choose **Apply and run** to execute them.*
+
 ## Four passes, one result
 
 The [demo loop](demo/common.asm) adds six four times, stores the sum in memory and reads it back. The optimizer combines the repeated work. Both versions finish with **24** in x2, x5 and memory word 20.
+
+<p align="center">
+  <img width="49%" src="docs/media/results.jpg" alt="Both runs produce 24 in x5, RAM word 20 and x2 in Logisim">
+  <img width="49%" src="docs/media/cycles.jpg" alt="Four-pass loop drops from 26 to 11 simulated cycles, a 2.36× speedup">
+</p>
 
 | Default pipeline | Original cycles | Optimized cycles | Speedup |
 |:--|--:|--:|--:|
@@ -35,6 +44,14 @@ On Windows, double-click [Start-Workbench.cmd](Start-Workbench.cmd) after instal
 3. **Apply and run** to inspect the new execution trace. **Undo** restores the previous source until you edit or switch programs.
 
 The **Run comparison** measures code changes on one pipeline. **Processor models** compares the same source across different processors.
+
+## Inside the pipeline
+
+Follow an instruction across the five stages in the waterfall. Select a cycle to see which instructions are active and where forwarding lets a dependent instruction use a result early.
+
+![Earlier workbench showing the multi-cycle reference, five-stage pipeline and instruction waterfall for T1](docs/media/shot_02_t1_waterfall.png)
+
+*T1 forwarding example in the earlier workbench layout.* [Inspect the cache](docs/media/shot_04_t5_l1_cache_decoder.png) · [View Logisim verification](docs/media/shot_06_logisim_hw_verified.png)
 
 ## Hardware and presentation resources
 
