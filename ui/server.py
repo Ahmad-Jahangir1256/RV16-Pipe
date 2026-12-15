@@ -87,6 +87,30 @@ def get_presets() -> Dict[str, Any]:
     return {"presets": items, "logisim_available": bool(find_logisim_exe())}
 
 
+def _pipeline_config(req: SimRequest) -> PipelineConfig:
+    return PipelineConfig(
+        forwarding=req.forwarding,
+        branch_mode=req.branch_mode,
+        use_btb=req.use_btb,
+        hw_mul=req.hw_mul,
+        mul_cycles=req.mul_cycles if req.hw_mul else 1,
+        use_cache=req.use_cache,
+        ram_latency=req.ram_latency,
+        max_cycles=5000,
+    )
+
+
+@app.post("/api/optimize")
+def optimize_program(req: SimRequest) -> Dict[str, Any]:
+    from rv16.optimizer import optimize
+    if len(req.source) > 128000:
+        raise HTTPException(status_code=413, detail="Source exceeds 128,000 characters.")
+    try:
+        return optimize(req.source, _pipeline_config(req))
+    except (ValueError, IndexError, KeyError, OverflowError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @app.post("/api/simulate")
 def simulate(req: SimRequest) -> Dict[str, Any]:
     try:
@@ -120,16 +144,7 @@ def simulate(req: SimRequest) -> Dict[str, Any]:
             keep_trace=True,
         ).run()
 
-    cfg = PipelineConfig(
-        forwarding=req.forwarding,
-        branch_mode=req.branch_mode,
-        use_btb=req.use_btb,
-        hw_mul=req.hw_mul,
-        mul_cycles=req.mul_cycles if req.hw_mul else 1,
-        use_cache=req.use_cache,
-        ram_latency=req.ram_latency,
-        max_cycles=5000,
-    )
+    cfg = _pipeline_config(req)
     pipe_sim = PipelinedSim(asm_res.imem, asm_res.dmem, cfg, keep_trace=True).run()
 
     # Benchmarks summary across all configurations

@@ -62,13 +62,24 @@ loop:
       el("btnVerifyHw").title = "Logisim-evolution executable not detected";
     }
     if (state.presets.length > 0) {
-      el("asmEditor").value = state.presets[0].source;
+      const saved = readDraft();
+      if (saved) {
+        selectDraft(saved.name, saved.source);
+      } else {
+        editor.value = state.presets[0].source;
+      }
+      if (!editor.value.trim()) { editor.dispatchEvent(new Event("input")); return; }
       await runSimulation("preview");
     }
   }
 
   async function runSimulation(mode = "reset") {
     const id = ++requestId;
+    el("verdict").textContent = "Measuring…";
+    el("speedBars").hidden = true;
+    el("inspect").hidden = true;
+    el("pipelineView").hidden = true;
+    document.querySelector(".model").hidden = true;
     el("btnExportHex").disabled=true;
     el("hwVerifyBanner").className="hw-banner";
     el("hwVerifyBanner").textContent="Verify in Logisim compares the assembled program with the hardware circuits.";
@@ -86,11 +97,21 @@ loop:
       const data = await res.json();
       if (id !== requestId) return;
       if (!res.ok) {
+        el("verdict").textContent = "Check code";
         el("asmError").textContent = data.detail || "Assembly error";
         el("sourceState").textContent = "Check code";
         return;
       }
       state.simData = data;
+      el("pipelineView").hidden = false;
+      el("inspect").hidden = false;
+      document.querySelector(".model").hidden = false;
+      const cycles = data.pipeline.cycles;
+      el("verdict").textContent = cycles + " cycles" + (data.pipeline.halted ? "" : " · limit reached");
+      if (undoSource !== null && applied && applied.source === cfg.source &&
+          JSON.stringify({...cfg, source:undoSource}) === JSON.stringify(applied.config)) {
+        showGain(applied.result);
+      }
       state.config = cfg;
       el("btnExportHex").disabled=false;
       el("sourceState").textContent = "Assembled";
@@ -112,12 +133,12 @@ loop:
       renderBenchmarks();
       renderFrame();
       if (mode === "play") {
-        if(document.body.classList.contains("editing")) el("editToggle").click();
+
         play();
       }
     } catch (err) {
       if(id!==requestId)return;
-      el("sourceState").textContent="Failed";
+      el("sourceState").textContent="Failed";el("verdict").textContent="Run failed";
       el("asmError").textContent = String(err);
     }
   }
@@ -538,6 +559,12 @@ loop:
 
   // Event Bindings
   el("presetSelect").addEventListener("change", () => {
+    const preset = el("presetSelect");
+    if (preset.value === "draft") {
+      const saved = readDraft();
+      if (saved) { selectDraft(saved.name, saved.source); runSimulation(); }
+      return;
+    }
     const chosen = state.presets.find((p) => p.id === el("presetSelect").value);
     if (chosen) {
       el("asmEditor").value = chosen.source;
@@ -600,6 +627,159 @@ loop:
   const duration=()=>!state.simData?1:Math.max(state.simData.pipeline.trace.length,el("both").hidden?1:state.simData.baseline.trace.length);
   const escapeHtml=v=>String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
   const editor=el("asmEditor");
+  const dialog = el("optDialog");
+  const draftKey = "rv16.editor.v1";
+  const presets = el("presetSelect");
+  let draftName = "program.asm";
+  let memoryDraft;
+  function readDraft() {
+    if (memoryDraft) return memoryDraft;
+    try {
+      const draft = JSON.parse(localStorage.getItem(draftKey));
+      if (typeof draft?.source === "string" && typeof draft.name === "string") return draft;
+    } catch {}
+  }
+  function selectDraft(name, source) {
+    draftName = name;
+    if (!presets.querySelector('option[value="draft"]')) presets.add(new Option("", "draft"));
+    presets.value = "draft";
+    presets.selectedOptions[0].textContent = "Draft · " + name;
+    if (editor.value !== source) editor.value = source;
+  }
+  function saveDraft() {
+    if (presets.value !== "draft") draftName = (presets.value || "program") + ".asm";
+    selectDraft(draftName, editor.value);
+    memoryDraft = {name:draftName, source:editor.value};
+    try { localStorage.setItem(draftKey, JSON.stringify(memoryDraft)); } catch {
+      el("sourceState").textContent = "Save manually";
+    }
+  }
+  function replaceDraft(name, source) {
+    const prior = readDraft();
+    if (prior && prior.source.trim() && prior.source !== source &&
+        !confirm("Replace your local draft? Use Save .asm first to keep a copy.")) return;
+    selectDraft(name, source);
+    document.querySelector('[data-edtab="code"]').click();
+    editor.dispatchEvent(new Event("input"));
+    editor.focus();
+    if (source.trim()) runSimulation("preview");
+  }
+  function downloadAsm(code, suffix="") {
+    const a = document.createElement("a");
+    const name = presets.value === "draft" ? draftName : presets.value;
+    a.download = name.replace(/\.(asm|s|txt)$/i,"") + suffix + ".asm";
+    a.href = URL.createObjectURL(new Blob([code], {type:"text/plain"}));
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+  el("newFile").onclick = () => replaceDraft("untitled.asm", "");
+  el("openFile").onclick = () => el("fileInput").click();
+  el("fileInput").onchange = async event => {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    if (file.size > 128000) { el("asmError").textContent="Choose a source file under 128 KB."; return; }
+    replaceDraft(file.name, await file.text());
+  };
+  el("saveFile").onclick = () => downloadAsm(editor.value);
+  el("saveOpt").onclick = () => {if (pending) downloadAsm(pending.source, "-optimized");};
+  function showGain(result) {
+    el("verdict").textContent = result.speedup.toFixed(2) + "× speedup";
+    const bars = el("speedBars");
+    bars.hidden = false;
+    bars.replaceChildren();
+    for (const [name, count] of [["Original",result.before],["Optimized",result.after]]) {
+      const label = document.createElement("div");
+      label.className = "barrow";
+      label.textContent = name;
+      const value = document.createElement("b");
+      value.textContent = count + " cycles";
+      label.append(value);
+      const rail = document.createElement("div");
+      rail.className = "rail";
+      const fill = document.createElement("i");
+      fill.style.width = (100 * count / result.before) + "%";
+      rail.append(fill);
+      bars.append(label,rail);
+    }
+  }
+  function compareLines(target, code, other) {
+    const remaining = new Map();
+    for (const line of other.split("\n")) remaining.set(line.trim(), (remaining.get(line.trim()) || 0)+1);
+    target.replaceChildren();
+    for (const line of code.split("\n")) {
+      const row = document.createElement("span");
+      row.textContent = line || " ";
+      const key = line.trim();
+      if (remaining.get(key)) remaining.set(key,remaining.get(key)-1);
+      else if (key) row.className = "different";
+      target.append(row);
+    }
+  }
+  let undoSource = null;
+  let applied = null;
+  let pending = null;
+  let generation = 0;
+  function forgetRewrite() {
+    applied = null;
+    undoSource = null;
+    el("restoreCode").hidden = true;
+  }
+  editor.addEventListener("input", forgetRewrite);
+  el("presetSelect").addEventListener("change", forgetRewrite);
+  el("optimize").onclick = async () => {
+    pause();
+    const ticket = ++generation;
+    const config = getConfig();
+    pending = null;
+    el("optMessage").textContent = "Checking the program against the reference simulator...";
+    el("optMetric").textContent = "";
+    el("optPreview").hidden = true;
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    try {
+      const response = await fetch("/api/optimize", {
+        method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(config)
+      });
+      const result = await response.json();
+      if (ticket !== generation) return;
+      if (!response.ok) throw new Error(result.detail || "Cannot optimize this program.");
+      el("optMetric").textContent = result.speedup.toFixed(2) + "×   ·   " +
+        result.before + " → " + result.after + " cycles";
+      el("optMessage").textContent = result.reason;
+      if (result.changed) {
+        pending = {config, source:result.source, result};
+        el("oldCycles").textContent = result.before+" cycles";
+        el("newCycles").textContent = result.after+" cycles";
+        compareLines(el("originalCode"),config.source,result.source);
+        compareLines(el("newCode"),result.source,config.source);
+        el("optPreview").hidden = false;
+      }
+    } catch (error) {
+      if (ticket === generation) el("optMessage").textContent = error.message;
+    }
+  };
+  el("applyCode").onclick = () => {
+    if (!pending || JSON.stringify(pending.config) !== JSON.stringify(getConfig())) {
+      dialog.close();
+      return;
+    }
+    undoSource = editor.value;
+    applied = pending;
+    editor.value = pending.source;
+    if (presets.value === "draft") saveDraft();
+    document.querySelector('[data-edtab="code"]').click();
+    el("restoreCode").hidden = false;
+    dialog.close();
+    runSimulation("play");
+  };
+  el("restoreCode").onclick = () => {
+    if (undoSource === null) return;
+    editor.value = undoSource;
+    if (presets.value === "draft") saveDraft();
+    forgetRewrite();
+    runSimulation("preview");
+  };
   function paintCode(){
     el("syntax").innerHTML=editor.value.split("\n").map(line=>escapeHtml(line).replace(/#.*|\.[a-z]+|\b[A-Z]{2,}\b|\bx[0-7]\b|-?\b(?:0x[0-9a-f]+|\d+)\b|\w+:/gi,v=>{
       const type=v.startsWith("#")?"comment":v.startsWith(".")||v.endsWith(":")?"directive":/^x\d$/i.test(v)?"register":/^-?\d/.test(v)?"number":"op";
@@ -613,6 +793,12 @@ loop:
   }
   editor.addEventListener("scroll",syncScroll);
   editor.addEventListener("input",()=>{++requestId;pause();paintCode();el("btnExportHex").disabled=true;el("hwVerifyBanner").textContent="Program edited. Verify again after assembly.";el("sourceState").textContent="Edited";el("asmError").textContent=""});
+  editor.addEventListener("input", () => {
+    saveDraft();
+    el("verdict").textContent = "Ready to assemble";
+    for (const id of ["pipelineView","speedBars","inspect"]) el(id).hidden = true;
+    document.querySelector(".model").hidden = true;
+  });
   const stages=[
     ["IF","Fetch","#245bc5","M4 4h22v20H4z M9 10h12M9 15h12M9 20h6"],
     ["ID","Decode","#6947b5","M3 6h24v7H3z M3 17h24v7H3z M8 9v1M8 20v1"],
@@ -657,6 +843,8 @@ loop:
     el("settings").setAttribute("aria-expanded",!el("configs").hidden);
   };
   document.addEventListener("keydown",e=>{
+    if(dialog.open)return;
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();downloadAsm(editor.value);return}
     if(e.ctrlKey&&e.key==="Enter"){e.preventDefault();el("btnAssemble").click();return}
     if(e.target.closest("button,input,select,textarea")||e.altKey||e.ctrlKey||e.metaKey)return;
     const control={ArrowLeft:"btnStepBack",ArrowRight:"btnStepFwd"," ":"btnPlay"}[e.key];

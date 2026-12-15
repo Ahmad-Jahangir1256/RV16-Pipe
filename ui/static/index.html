@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RV16-Pipe Workbench · Processor Architecture Visualizer</title>
+  <title>RV16-Pipe · Assembly optimizer</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23007669'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='white' font-family='monospace' font-weight='700' font-size='13'%3ERV%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/static/styles.css?v=4" />
-<link rel="stylesheet" href="/static/studio.css?v=4"></head>
+  <link rel="stylesheet" href="/static/styles.css?v=6" />
+<link rel="stylesheet" href="/static/studio.css?v=6"><link rel="stylesheet" href="/static/launch.css?v=6"></head>
 <body>
 
-<header class="mast"><div class="logo"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round"><path d="M4 10 18 3 32 10 18 17Z" fill="currentColor"/><path d="M4 18 18 25 32 18M4 26 18 33 32 26"/></svg><h1>RV16<span>-Pipe</span></h1><small>Workbench</small></div>
+<header class="mast"><div class="logo"><svg width="44" height="34" viewBox="0 0 56 40" aria-hidden="true"><path fill="#4254ed" d="M0 27 17 17 34 27 17 37Z"/><path fill="#9641ee" d="M11 20 28 10 45 20 28 30Z"/><path fill="#f04490" d="M22 13 39 3 56 13 39 23Z"/></svg><h1>RV16<span>-Pipe</span></h1><small>Assembly optimizer</small></div>
 <div class="actions"><button class="btn" id="editToggle" aria-expanded="false">Program</button><button id="btnVerifyHw" class="btn btn-hw" title="Run real Logisim-evolution CLI hardware verification">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6 1.5v2.5M10 1.5v2.5M6 12v2.5M10 12v2.5M1.5 6h2.5M1.5 10h2.5M12 6h2.5M12 10h2.5"/></svg>
           <span>Verify in Logisim</span>
@@ -59,7 +59,7 @@
 </div>
 <div class="studio">
 <aside><div class="surface-card editor-card">
-        <div class="program"><label for="presetSelect">Program</label><select id="presetSelect"></select>
+        <div class="program"><div class="filebar"><label for="presetSelect">Program</label><button id="newFile">New</button><button id="openFile">Open</button><button id="saveFile">Save .asm</button><input hidden id="fileInput" type="file" accept=".asm,.s,.txt"></div><select id="presetSelect"></select>
         </div><div class="underline-tabs">
           <button class="subtab active" data-edtab="code">Assembly</button>
           <button class="subtab" data-edtab="decode">Machine code</button>
@@ -82,11 +82,15 @@
           <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3.2v9.6a.6.6 0 0 0 .92.5l7.6-4.8a.6.6 0 0 0 0-1L4.92 2.7A.6.6 0 0 0 4 3.2Z"/></svg>
           <span>Assemble &amp; run</span>
         </button>
-        <span id="sourceState">Ready</span></div></div><div class="summary"><h3>Run comparison</h3>
-<div class="barrow"><span id="refName">Multi-cycle</span><b id="refCycles"></b></div><div class="rail"><i id="refBar"></i></div>
+        <span id="sourceState">Ready</span></div></div><div class="summary"><div class="optTools"><h3>Run comparison</h3><button id="restoreCode" hidden>Undo</button></div>
+<div id="verdict" aria-live="polite">Ready to assemble</div>
+<div id="speedBars" hidden></div>
+<button id="optimize" type="button">Optimize</button>
+<p id="optHint">Preview a faster version on the same pipeline before changing your code.</p>
+<div class="model"><h4>Processor models</h4><div class="barrow"><span id="refName">Multi-cycle</span><b id="refCycles"></b></div><div class="rail"><i id="refBar"></i></div>
 <div class="barrow"><span>Pipeline</span><b id="fastCycles"></b></div><div class="rail"><i id="fastBar"></i></div>
-<div id="ratio"></div></div></aside>
-<div class="desk">
+<div id="ratio"></div></div><a href="#pipelineView" id="inspect">Inspect pipeline ↓</a></div></aside>
+<div class="desk" id="pipelineView">
 <section class="scope"><div class="scopeTitle"><h2><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="M1 13h5l4-10 4 18 4-8h5"/></svg>Pipeline</h2><span id="runStatus"></span>
 <div class="switch"><button aria-pressed="true" id="showFlow">Live view</button><button aria-pressed="false" id="showBoth">Compare</button></div></div>
 <div id="live"><div class="flowScroll"><div id="flow"></div></div>
@@ -260,6 +264,19 @@
         </div>
       </div>
 </div></div>
-<script src="/static/svg_datapath.js?v=4"></script>
-<script src="/static/app.js?v=4"></script>
+<script src="/static/svg_datapath.js?v=6"></script>
+<script defer src="/static/app.js?v=6"></script>
+<dialog id="optDialog" aria-labelledby="optTitle">
+  <form method="dialog"><button class="btn" aria-label="Close optimizer">Close</button></form>
+  <small>RV16 / SAME PIPELINE</small>
+  <h2 id="optTitle">See exactly what changes.</h2>
+  <div id="optMetric"></div>
+  <p id="optMessage" role="status"></p>
+  <div id="optPreview" hidden>
+    <div class="optPair"><div><strong>Original <b id="oldCycles"></b></strong><pre id="originalCode"></pre></div>
+    <div><strong>Optimized <b id="newCycles"></b></strong><pre id="newCode"></pre></div></div>
+    <p>Both simulations halted with matching registers, RAM and output events for this input. Intermediate states may differ.</p>
+    <button id="saveOpt" class="btn">Save optimized .asm</button> <button id="applyCode" class="btn btn-primary">Apply and run</button>
+  </div>
+</dialog>
 </body></html>

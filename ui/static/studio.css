@@ -153,3 +153,20 @@ aside,.desk{display:flex;flex-direction:column;gap:17px;min-width:0}
 .lit{border-style:solid;font-weight:700}
 .switch button:hover{color:#00594e}
 .leg.if,.leg.id,.leg.ex,.leg.mem,.leg.wb{border-color:currentColor}
+
+.optTools {display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.optTools h3 {margin:0 auto 0 0}
+.optTools button {border:1px solid #9ecfc6;background:#e6f7f2;color:#005d57;padding:6px 10px;border-radius:6px;cursor:pointer;font:600 12px "Segoe UI",sans-serif}
+.optTools button:hover {background:#cef0e7}
+#optDialog {margin:auto;width:min(810px,94vw);max-height:90vh;padding:26px;border:1px solid #d7e3ec;border-radius:16px;color:#142d46;background:white;box-shadow:0 18px 60px #142d4633}
+#optDialog::backdrop {background:#10243788}
+#optDialog form {float:right}
+#optDialog small {font:700 12px Consolas;color:#007669;letter-spacing:1px}
+#optDialog h2 {font-size:23px;margin:6px 0 18px}
+#optDialog p {font:15px/1.5 "Segoe UI",sans-serif;margin:12px 0 18px}
+#optMetric {font:bold clamp(19px,3vw,30px) Consolas;color:#007669}
+.optPair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
+.optPair div {min-width:0}
+.optPair pre {overflow:auto;max-height:34vh;background:#f2f6fb;padding:14px;border-radius:8px;margin:8px 0;font:14px/1.55 Consolas,monospace}
+#newCode {background:#edf9f5}
+#optPreview[hidden],#restoreCode[hidden] {display:none}

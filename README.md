@@ -1,10 +1,48 @@
-# RV16-Pipe: Unified 16-Bit Pipelined Processor, Hardware Circuits & Visual Studio
+# RV16-Pipe
+
+**Write assembly. See where the cycles go. Test a faster version.**
+
+RV16-Pipe is a browser workbench for a custom 16-bit, RISC-V-inspired processor. Step through a five-stage pipeline, inspect stalls and forwarding, then compare an optimized program with your original on the same processor.
+
+[Try the demo](#start-the-workbench) · [How optimization works](#rv16-assembly-optimizer) · [Processor source](rv16/) · [Logisim circuit](demo/Live.circ) · [Project report](submission/RV16-Report.pdf)
+
+## Four passes, one result
+
+The [demo loop](demo/common.asm) adds six four times, stores the sum in memory and reads it back. The optimizer combines the repeated work. Both versions finish with **24** in x2, x5 and memory word 20.
+
+| Default pipeline | Original cycles | Optimized cycles | Speedup |
+|:--|--:|--:|--:|
+| **Four-pass loop** | **26** | **11** | **2.36×** |
+| T1 | 17 | 14 | 1.21× |
+| T3 | 61 | 36 | 1.69× |
+| T8a | 114 | 101 | 1.13× |
+
+Six other benchmarks stayed unchanged. These ratios measure simulated cycles for specific inputs. Actual gains depend on the program and processor settings.
+
+## Start the workbench
+
+Use Python 3.10 or later. From the repository root, run
+
+```sh
+python -m pip install fastapi uvicorn
+python ui/launch_ui.py
+```
+
+On Windows, double-click [Start-Workbench.cmd](Start-Workbench.cmd) after installing the dependencies. The editor opens at [localhost](http://127.0.0.1:8765/). Keep the server running while you work.
+
+1. **Write** directly in the editor, open an RV16 `.asm` file or select the four-pass demo. The browser keeps one local draft. Use **Save .asm** to download a permanent copy before editing another program.
+2. **Optimize** to review the highlighted changes and cycle counts side by side. The workbench checks final registers, memory and output events for this input before offering a rewrite.
+3. **Apply and run** to inspect the new execution trace. **Undo** restores the previous source until you edit or switch programs.
+
+The **Run comparison** measures code changes on one pipeline. **Processor models** compares the same source across different processors.
+
+## Hardware and presentation resources
 
 [Report PDF](submission/RV16-Report.pdf)  /  [PowerPoint](submission/RV16-Pipe.pptx)  /  [Shared assembly](demo/common.asm)
 
 [Printable rehearsal guide](submission/Rehearsal-Guide.pdf) / [Script and viva answers](submission/Viva.md) / [Slide PDF](submission/Slides.pdf)
 
-## Presentation day
+### Full demonstration launcher
 
 On the prepared Windows laptop, run [Start-RV16.exe](Start-RV16.exe) from the project root. It opens CPU Sim, Logisim, the browser workbench and the PowerPoint deck. Press F5 in PowerPoint. Switch to CPU Sim on slide 8. Pages 5 and 6 of the rehearsal guide cover the live demonstration.
 
@@ -74,7 +112,7 @@ RV16-Pipe/
 
 ---
 
-## Quick Start
+## Development and verification
 
 ### 1. Launch the Side-by-Side Visual Studio
 Requires Python `3.10+` (`fastapi`, `uvicorn`).
@@ -86,7 +124,7 @@ This starts the local studio at **`http://127.0.0.1:8765`** and opens it in your
 - Pick any preset benchmark (`T1`–`T8b`) or edit custom RV16 assembly live.
 - Toggle **Baseline Mode** (Multi-Cycle vs. Single-Cycle), **Data Forwarding**, **Branch Predictor (`Static-NT`, `1-Bit`, `2-Bit`)**, **8-Entry BTB**, **16-Cycle HW MUL**, and **L1 D-Cache**.
 - Scrub or click any column in the **Pipeline Waterfall** to time-travel both cores together and watch `EX/MEM` & `MEM/WB` forwarding arcs, load-use stalls, flushes, `MUL` steps, and L1 cache hits/misses animate live.
-- Click **⚡ Verify in Logisim** (when `logisim-evolution.exe` is installed) to assemble and run the real hardware `.circ` schematics and verify exact cycle/register parity right in the UI.
+- Click **Verify in Logisim** (when `logisim-evolution.exe` is installed) to assemble and run the real hardware `.circ` schematics and verify exact cycle/register parity right in the UI.
 
 ### 2. Run the Automated Test Suite
 Runs ISA/assembler tests, simulator parity across all 8 configs, FastAPI endpoint checks, XML circuit validation, and all **63 real `logisim-evolution.exe --tty` hardware simulations**:
@@ -119,3 +157,15 @@ python tests/run_benchmarks.py
 - [docs/ISA_SPEC.md](docs/ISA_SPEC.md) — Instruction encodings, register ABI, memory map (`0xFFF` `OutPort`), and 5-level stall priority rules.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Datapaths, forwarding/stall logic, `8×2`-bit BP + `BTB`, iterative 16-cycle `MUL`, write-through `L1` cache, and Logisim `--tty stats` hardware resource counts.
 - [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md) — Full measured CPI, speedup, branch prediction, hardware `MUL` vs. software loop (`5.08×` instruction / `2.33×` cycle reduction), and L1 cache hit rate (`87.5%` on Bubble Sort) analysis.
+
+## RV16 assembly optimizer
+
+Open the workbench with `python ui/launch_ui.py`. Under **Run comparison**, choose **Optimize** to preview a rewrite of the current RV16 assembly. **Apply and run** loads it into the editor. **Undo** restores the original until the next edit or preset change. Export the assembled ROM with **Export .hex**. Keep the same initial data memory.
+
+The optimizer compares the original and candidate on the same pipeline configuration. It batches counted additions, unrolls small fixed-trip loops, folds constant operations, combines immediate additions and removes redundant register writes. Unrolling can increase code size. Unsupported patterns, including indirect jumps, keep the original source.
+
+The speedup is original cycles divided by optimized cycles. On the default pipeline, the demo takes 26 to 11 cycles, T1 takes 17 to 14, T3 takes 61 to 36 and T8a takes 114 to 101. The six other benchmarks stay unchanged. These measurements cover simulated cycles only.
+
+The acceptance check compares halt, eight registers, data memory and ordered output events in the single-cycle and pipeline simulators from reset with the supplied data. Different inputs require a new check. Instruction traces, timing and intermediate states can change. Runs must halt within 5,000 cycles. Programs in other assembly languages require translation to RV16.
+
+Run `python -m unittest discover -s tests -p test_optimizer.py` for regression tests. The API accepts the same JSON as simulation at `POST /api/optimize`.
